@@ -44,6 +44,7 @@ def test_run(tmp=None):
     shutil.copy(collect.HERE / "sources.json", root / "collector" / "sources.json")
     collect.HERE, collect.ROOT = root / "collector", root
     collect.FEED, collect.STATE, collect.GEOCACHE = root / "feed.json", root / "collector/state.json", root / "collector/geocache.json"
+    collect.BRAND = root / "collector/brand.json"
     collect.Fetcher.get = fake_get
     collect.Fetcher.allowed = lambda self, url: True
     collect.time.sleep = lambda s: None
