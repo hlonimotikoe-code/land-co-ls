@@ -159,6 +159,10 @@ textarea.input{resize:vertical;min-height:90px}
 .seg button{flex:1;border:0;background:#fff;padding:8px 6px;cursor:pointer;font-size:13px}
 .seg button+button{border-left:1px solid var(--line)}
 .seg button[aria-pressed="true"]{background:var(--ink);color:#fff}
+.filters .seg button[aria-pressed="true"]{background:#7a7a75;color:#fff}
+.filters .seg{border-color:#7a7a75}
+.filters .seg button+button{border-left-color:#7a7a75}
+.filters .btn:hover{background:#7a7a75;border-color:#7a7a75;color:#fff}
 .sell{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(280px,1fr);gap:22px;align-items:start}
 .form{padding:24px;display:flex;flex-direction:column;gap:16px}
 .fs{border:0;padding:0;margin:0;display:flex;flex-direction:column;gap:12px}
@@ -226,9 +230,22 @@ textarea.input{resize:vertical;min-height:90px}
 .view-seg button{padding:6px 10px;font-size:12px;white-space:nowrap}
 #show button{font-size:12px;padding:8px 4px}
 .lines.tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:14px;border:0;overflow:visible}
-.tile{border:1px solid var(--line);border-radius:var(--r);overflow:hidden;background:#fff;cursor:pointer;text-align:left;padding:0;display:flex;flex-direction:column;text-decoration:none;color:inherit;font:inherit}
+.tile{border:1px solid #cfcfca;border-radius:var(--r);overflow:hidden;background:#fff;cursor:pointer;text-align:left;padding:0;display:flex;flex-direction:column;text-decoration:none;color:inherit;font:inherit}
 .tile:hover,.tile:focus-visible,.tile:active,.line:active{background:#fff1e3}
-.tile .ti-img{aspect-ratio:4/3;background:var(--soft);border-bottom:1px solid var(--line);position:relative}
+.tile{height:336px}
+.tile .ti-img{flex:2 1 0;min-height:0;background:var(--soft);border-bottom:1px solid #cfcfca;position:relative}
+.ti-icon{display:flex;align-items:center;justify-content:center}
+.tile .ti-img.ti-icon img.lu,.card .card-img.ti-icon img.lu{width:62%;height:68%;object-fit:contain;margin:auto}
+.tile .ti-b{flex:1 1 0;min-height:0;overflow:hidden}
+.tile .ti-src{position:absolute;left:8px;bottom:7px;font-size:10.5px;color:#444;background:rgba(255,255,255,.75);padding:1px 6px;border-radius:3px}
+.tile .t{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.interim{border:1px dashed #cfcfca;border-radius:var(--r);padding:16px 18px;margin-bottom:12px;font-size:14px;color:#555;background:#fafaf8}
+.lu-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px}
+.lu-card{border:1px solid #cfcfca;border-radius:var(--r);padding:10px;display:flex;flex-direction:column;gap:6px;font-size:13px}
+.lu-card .pv{height:96px;background:#fff;border:1px solid var(--hair);border-radius:4px;display:flex;align-items:center;justify-content:center}
+.lu-card .pv img{max-width:70%;max-height:80%}
+.slide-row{display:grid;grid-template-columns:120px 1fr 1fr auto;gap:10px;align-items:center;padding:8px 0;border-bottom:1px solid var(--hair)}
+.slide-row img{width:120px;height:74px;object-fit:cover;border-radius:3px;border:1px solid var(--hair)}
 .tile .ti-img img{width:100%;height:100%;object-fit:cover;display:block}
 .tile .ti-img .tag{position:absolute;left:8px;top:8px}
 .tile .ti-site{display:flex;align-items:center;justify-content:center;font-family:var(--fd);font-size:20px;padding:12px;text-align:center}
@@ -485,7 +502,7 @@ a.line{text-decoration:none;color:inherit}
     <div class="sub">
       <span class="note">Ads collected from property websites that allow it, plus links to property sites. Collected ads may have expired or changed: check with the advertiser that an ad is still valid before acting on it. land.co.ls links to the original ad; it does not verify these.</span>
       <span class="spacer"></span>
-      <span class="sample-flag" id="sampleFlag">Sample data — connect your feed</span>
+      <span class="sample-flag" id="sampleFlag" hidden></span>
     </div>
     <div class="search">
       <aside class="panel filters" aria-label="Search filters">
@@ -561,6 +578,8 @@ a.line{text-decoration:none;color:inherit}
         <button class="chip" aria-pressed="false" data-adm="add">Add development listing</button>
         <button class="chip" aria-pressed="false" data-adm="plots">Botleng plots</button>
         <button class="chip" aria-pressed="false" data-adm="featured">Featured images</button>
+        <button class="chip" aria-pressed="false" data-adm="slideshow">Landing slideshow</button>
+        <button class="chip" aria-pressed="false" data-adm="icons">Tile graphics</button>
         <button class="chip" aria-pressed="false" data-adm="settings">Settings</button>
       </div>
       <div id="admBody"></div>
@@ -662,13 +681,37 @@ function ph(seed, kind){
   }
   return "data:image/svg+xml;charset=utf-8," + encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 300"><rect width="400" height="300" fill="${bg}"/>${g}</svg>`);
 }
+/* default thin-line land-use drawings; admin replaces them under Admin → Tile graphics */
+const luSvg = d => "data:image/svg+xml;charset=utf-8," + encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 90" fill="none" stroke="#111" stroke-width="1.4" stroke-linejoin="round" stroke-linecap="round">${d}<line x1="6" y1="80" x2="114" y2="80"/></svg>`);
+const LAND_USES = ["Residential","Commercial","Institutional","Healthcare","Hospitality","Recreational","Agricultural","Industrial","Mixed use"];
+const LU_DEFAULT = {
+  Residential:  luSvg('<polyline points="30,42 60,18 90,42"/><rect x="36" y="38" width="48" height="42"/><rect x="54" y="58" width="12" height="22"/><rect x="42" y="46" width="9" height="9"/><rect x="69" y="46" width="9" height="9"/>'),
+  Commercial:   luSvg('<rect x="24" y="34" width="72" height="46"/><polyline points="24,34 30,22 90,22 96,34"/><line x1="24" y1="34" x2="96" y2="34"/><rect x="32" y="44" width="24" height="20"/><rect x="64" y="44" width="10" height="36"/><rect x="80" y="44" width="10" height="20"/>'),
+  Institutional:luSvg('<polyline points="22,34 60,14 98,34"/><line x1="22" y1="34" x2="98" y2="34"/><line x1="26" y1="72" x2="94" y2="72"/><line x1="34" y1="38" x2="34" y2="72"/><line x1="48" y1="38" x2="48" y2="72"/><line x1="72" y1="38" x2="72" y2="72"/><line x1="86" y1="38" x2="86" y2="72"/><rect x="55" y="54" width="10" height="18"/>'),
+  Healthcare:   luSvg('<rect x="30" y="26" width="60" height="54"/><path d="M55 36h10v9h9v10h-9v9H55v-9h-9V45h9z"/><rect x="54" y="68" width="12" height="12"/>'),
+  Hospitality:  luSvg('<rect x="34" y="16" width="52" height="64"/><line x1="34" y1="28" x2="86" y2="28"/><rect x="42" y="36" width="8" height="8"/><rect x="56" y="36" width="8" height="8"/><rect x="70" y="36" width="8" height="8"/><rect x="42" y="52" width="8" height="8"/><rect x="56" y="52" width="8" height="8"/><rect x="70" y="52" width="8" height="8"/><path d="M52 80V68h16v12"/>'),
+  Recreational: luSvg('<circle cx="40" cy="38" r="16"/><line x1="40" y1="54" x2="40" y2="80"/><line x1="40" y1="64" x2="33" y2="57"/><path d="M62 70h34M66 70v10M92 70v10M62 62h34"/><circle cx="86" cy="22" r="6"/>'),
+  Agricultural: luSvg('<path d="M14 80 40 52h40l26 28"/><path d="M48 52 40 80M60 52v28M72 52l8 28"/><circle cx="90" cy="24" r="8"/><path d="M28 44c0-8 6-14 12-14M28 44c8 0 12-6 12-14"/>'),
+  Industrial:   luSvg('<path d="M18 80V46l18 10V46l18 10V46l18 10V30h10v26h20v24"/><rect x="74" y="16" width="8" height="14"/><rect x="28" y="64" width="10" height="8"/><rect x="48" y="64" width="10" height="8"/><rect x="88" y="64" width="10" height="8"/>'),
+  "Mixed use":  luSvg('<rect x="34" y="14" width="52" height="66"/><line x1="34" y1="56" x2="86" y2="56"/><rect x="40" y="22" width="9" height="10"/><rect x="56" y="22" width="9" height="10"/><rect x="71" y="22" width="9" height="10"/><rect x="40" y="38" width="9" height="10"/><rect x="56" y="38" width="9" height="10"/><rect x="71" y="38" width="9" height="10"/><rect x="40" y="62" width="20" height="18"/><rect x="66" y="62" width="14" height="12"/>')
+};
+const luKey = use => LAND_USES.find(k => k.toLowerCase() === String(use||"").toLowerCase()) || "Residential";
+const iconFor = use => (S.luIcons && S.luIcons[luKey(use)]) || LU_DEFAULT[luKey(use)];
+/* pastel of a site's brand colour (admin override first, then the colour the collector detected) */
+function pastelOf(domain){
+  const hex = (S.brandOverride||{})[domain] || ((S.feedSources||{})[domain]||{}).color;
+  if(!hex || !/^#[0-9a-f]{6}$/i.test(hex)) return "#f3f2ee";
+  const c=[1,3,5].map(i=>parseInt(hex.slice(i,i+2),16)).map(v=>Math.round(v+(255-v)*0.78));
+  return "#"+c.map(v=>v.toString(16).padStart(2,"0")).join("");
+}
 const kindOf = l => l.deal==="rent" || /building|house|home|residence/i.test(l.kind+" "+l.title) ? "house" : (/Commercial|Institutional|Healthcare|Hospitality/.test(l.land_use) ? "block" : "land");
-const imagesOf = l => (l.images && l.images.length) ? l.images.slice(0,CONFIG.maxImages) : Array.from({length:4},(_,i)=>ph(hash(l.id)+i*7+3, i===3?"land":kindOf(l)));
+const imagesOf = l => (l.images && l.images.length) ? l.images.slice(0,CONFIG.maxImages) : [iconFor(l.land_use)];
+const hasPhotos = l => !!(l.images && l.images.length);
 
 /* ============================================================
    DATA LAYER — Demo (this browser) or Supabase (shared, real accounts)
    ============================================================ */
-const DEMO_KEY = "landcols_demo_v4";
+const DEMO_KEY = "landcols_demo_v5";
 const Demo = {
   db: null,
   load(){ this.db = store.get(DEMO_KEY, null) || this.seed(); },
@@ -676,21 +719,11 @@ const Demo = {
   seed(){
     const now = Date.now(), iso = n => new Date(now + n*DAY).toISOString();
     const dev = (o) => ({ id:uid(), source:"development", owner:"u-admin", owner_email:"admin@land.co.ls", status:"live", currency:"LSL", images:[], expires_at:null, payment_status:"none", created_at:iso(-10), ...o });
-    const featured = [ph(11,"house"), ph(23,"block"), ph(37,"land")];
     return {
-      users:[{id:"u-admin",email:"admin@land.co.ls",role:"admin"},{id:"u-seller",email:"seller@example.com",role:"user"}],
+      users:[{id:"u-admin",email:"admin@land.co.ls",role:"admin"}],
       session:null,
-      listings:[
-        dev({deal:"sale",kind:"Developed building",title:"Three-bedroom eco home — sample",land_use:"Residential",district:"Leribe",location:"Maputsoe",size_m2:495,price:1450000,description:"Completed 140 m² home with rainwater harvesting, solar water heating and a passive solar layout."}),
-        dev({deal:"sale",kind:"Single standalone site",title:"Commercial corner site — sample",land_use:"Commercial",district:"Leribe",location:"Hlotse",size_m2:1600,price:620000,description:"High-visibility site suited to retail or offices. Offered for sale or co-development."}),
-        dev({deal:"sale",kind:"Single standalone site",title:"Residential site, Ha Thetsane — sample",land_use:"Residential",district:"Maseru",location:"Ha Thetsane",size_m2:750,price:150000,description:"Standalone site in an established area. Services nearby; lease documents available."}),
-        dev({deal:"rent",kind:"Developed building",title:"Garden studio — sample",land_use:"Hospitality",district:"Leribe",location:"Maputsoe",sleeps:2,price:650,description:"Quiet self-catering studio with kitchenette, Wi-Fi and secure parking."}),
-        dev({deal:"rent",kind:"Developed building",title:"Two-bedroom guest cottage — sample",land_use:"Hospitality",district:"Leribe",location:"Leribe",sleeps:4,price:1100,description:"Stone cottage with fireplace, mountain views and weekly housekeeping."}),
-        {id:uid(),source:"public",owner:"u-seller",owner_email:"seller@example.com",deal:"sale",kind:"Single standalone site",title:"Residential site near the bridge — sample",land_use:"Residential",district:"Leribe",location:"Maputsoe",size_m2:820,price:240000,currency:"LSL",images:[],status:"live",free_days:3,live_from:iso(-1),expires_at:iso(2),payment_status:"none",created_at:iso(-2),description:"Level site with water at the boundary."},
-        {id:uid(),source:"public",owner:"u-seller",owner_email:"seller@example.com",deal:"sale",kind:"Developed building",title:"Shop with flat above — sample",land_use:"Commercial",district:"Berea",location:"Teyateyaneng",size_m2:600,price:980000,currency:"LSL",images:[],status:"live",free_days:3,live_from:iso(-5),expires_at:iso(-2),payment_status:"none",created_at:iso(-6),description:"Ground-floor shop with two-bedroom flat."},
-        {id:uid(),source:"public",owner:"u-seller",owner_email:"seller@example.com",deal:"rent",kind:"Developed building",title:"Holiday flat — sample (awaiting review)",land_use:"Residential",district:"Butha-Buthe",location:"Butha-Buthe",sleeps:3,price:750,currency:"LSL",images:[],status:"pending",payment_status:"none",created_at:iso(0),description:"Furnished flat near the town centre."}
-      ].map((l,k) => ({...l, images: Array.from({length:3+k%3}, (_,i) => ph(101+k*17+i*5, i===2 ? "land" : kindOf(l)))})),
-      enquiries:[], plots:{}, settings:{ featured_images:featured, default_free_days:3 }
+      listings:[],
+      enquiries:[], plots:{}, settings:{ featured_images:[], default_free_days:3 }
     };
   }
 };
@@ -770,6 +803,15 @@ const API = {
     const { data, error } = await sb.storage.from("proofs").createSignedUrl(l.payment_proof, 600); if(error) throw error; return data.signedUrl;
   },
   /* ---- uploads (public images) ---- */
+  async uploadRaw(file){
+    if(!/^image\/(svg\+xml|png|webp)$/.test(file.type)) throw new Error("Use an SVG, PNG or WebP line drawing.");
+    if(file.size > 600*1024) throw new Error("Keep line drawings under 600 KB.");
+    if(this.mode==="demo") return blobToDataURL(file);
+    const ext = file.type==="image/svg+xml" ? "svg" : file.type.split("/")[1];
+    const path = `admin/icons/${uid()}.${ext}`;
+    const { error } = await sb.storage.from("media").upload(path, file, {contentType:file.type}); if(error) throw error;
+    return sb.storage.from("media").getPublicUrl(path).data.publicUrl;
+  },
   async upload(file, folder){
     if(this.mode==="demo") return blobToDataURL(await resizeImage(file, 1000, .72));
     const u=await this.user(); const blob=await resizeImage(file, 2000, .85);
@@ -1016,21 +1058,21 @@ $("#renders").addEventListener("click", e => { const b=e.target.closest("[data-r
    ============================================================ */
 let useFilter = "All";
 function card(l){
-  const rent = l.deal==="rent", imgs=imagesOf(l);
+  const rent = l.deal==="rent", imgs=imagesOf(l), photo=hasPhotos(l);
   const price = rent ? `${money(l.price,l.currency)} <span class="note">/ night</span>` : (l.price ? money(l.price,l.currency) : `<span style="font-size:15px">Co-development</span>`);
   return `<article class="card" tabindex="0" data-open="${l.id}">
-    <div class="card-img"><img src="${esc(imgs[0])}" alt="" loading="lazy">
+    <div class="card-img${photo?"":" ti-icon"}" style="${photo?"":"background:#fff"}"><img src="${esc(imgs[0])}" alt="" loading="lazy"${photo?"":' class="lu"'}>
       <div class="tl">${rent?`<span class="tag">Short stay</span>`:`<span class="tag">${esc(l.land_use||"")}</span>`}${l.source==="development"?`<span class="tag dark">Development</span>`:`<span class="tag muted">Private listing</span>`}</div>
-      <span class="count">${l.images&&l.images.length?l.images.length+" photos":"No photos yet"}</span></div>
+      ${photo?`<span class="count">${l.images.length} photos</span>`:""}</div>
     <div class="card-body"><h3>${esc(l.title)}</h3>
       <div class="meta">${esc(l.location||l.district||"")}${rent?` · sleeps ${l.sleeps||"—"} · max 3 months`:` · ${esc(l.kind||"")}${l.size_m2?" · "+area(l.size_m2):""}`}</div>
       <div class="price">${price}</div></div></article>`;
 }
 function renderGrids(){
   const sale = S.listings.filter(l=>l.deal==="sale" && (useFilter==="All" || l.land_use===useFilter));
-  $("#buyGrid").innerHTML = sale.length ? sale.map(card).join("") : `<div class="empty">No ${useFilter==="All"?"":useFilter.toLowerCase()+" "}listings right now.</div>`;
+  $("#buyGrid").innerHTML = sale.length ? sale.map(card).join("") : (S.listings.some(l=>l.deal==="sale") ? `<div class="empty">No ${useFilter.toLowerCase()} listings right now.</div>` : `<div class="interim" style="grid-column:1/-1">Listings are coming soon. New sites and homes will appear here as soon as they're published.</div>`);
   const rent = S.listings.filter(l=>l.deal==="rent");
-  $("#rentGrid").innerHTML = rent.length ? rent.map(card).join("") : `<div class="empty">No short-stay rentals right now.</div>`;
+  $("#rentGrid").innerHTML = rent.length ? rent.map(card).join("") : `<div class="interim" style="grid-column:1/-1">Short-stay rentals are coming soon. Check back shortly.</div>`;
 }
 $$("#useFilter [data-use]").forEach(b => b.onclick = () => { useFilter=b.dataset.use; $$("#useFilter [data-use]").forEach(t=>t.setAttribute("aria-pressed",t===b)); renderGrids(); });
 document.addEventListener("click", e => { const c=e.target.closest(".card[data-open]"); if(c) openListing(c.dataset.open); });
@@ -1059,8 +1101,8 @@ document.addEventListener("keydown", e => {
   if(e.key==="Escape" && !$("#modal").hidden) closeModal();
 });
 
-function galleryHTML(imgs){
-  return `<div class="gallery"><div class="main"><img id="gMain" src="${esc(imgs[0])}" alt="Listing image 1" style="cursor:zoom-in">
+function galleryHTML(imgs, drawing){
+  return `<div class="gallery"><div class="main"${drawing?' style="background:#fff"':""}><img id="gMain" src="${esc(imgs[0])}" alt="Listing image 1" style="cursor:zoom-in${drawing?";object-fit:contain;padding:12%":""}">
     ${imgs.length>1?`<button class="nav l" data-g="-1" aria-label="Previous image">‹</button><button class="nav r" data-g="1" aria-label="Next image">›</button>`:""}
     <span class="idx" id="gIdx">1 / ${imgs.length}</span></div>
     <div class="strip">${imgs.map((s,i)=>`<button data-gi="${i}" aria-current="${i===0}" aria-label="Image ${i+1}"><img src="${esc(s)}" alt=""></button>`).join("")}</div></div>`;
@@ -1089,7 +1131,7 @@ function openListing(id){
         <div class="field"><label for="c-msg">Message</label><textarea class="input" id="c-msg" placeholder="${codev?"Briefly describe your proposal":"Ask a question or request a viewing"}"></textarea></div>
         <div class="warn">${VERIFY_TEXT}</div>
         <div class="err" id="c-err" hidden></div><div><button class="btn solid" type="submit">Send enquiry</button></div></form>`;
-  openModal(`<div class="dlg-grid">${galleryHTML(imgs)}<div class="dlg-info">
+  openModal(`<div class="dlg-grid">${galleryHTML(imgs, !hasPhotos(l))}<div class="dlg-info">
     <div style="display:flex;gap:6px;flex-wrap:wrap">${rent?`<span class="tag">Short stay</span>`:`<span class="tag">${esc(l.land_use||"")}</span>`}${l.source==="development"?`<span class="tag dark">Development</span>`:`<span class="tag muted">Private listing</span>`}</div>
     <h2 style="padding-right:36px">${esc(l.title)}</h2>
     <div class="price">${rent ? money(l.price,l.currency)+' <span class="note">/ night</span>' : (l.price ? money(l.price,l.currency) : "Co-development")}</div>
@@ -1372,13 +1414,36 @@ async function renderAdmin(){
       <div class="mini-thumbs">${f.map((u,i)=>`<div class="t" style="width:140px;height:105px"><img src="${esc(u)}" alt="" data-featlb="${i}"><button class="x" data-rmfeat="${i}" aria-label="Remove image">×</button></div>`).join("")}</div>
       ${f.length<CONFIG.maxRenders?`<label class="btn sm" style="align-self:flex-start">Add image<input type="file" accept="image/jpeg,image/png,image/webp" multiple hidden id="addFeat"></label>`:""}</div></div>`;
   }
+  else if(S.adm==="slideshow"){
+    const sl=S.slides||[];
+    const opts = id => `<option value="">No link</option><option value="botleng" ${id==="botleng"?"selected":""}>Botleng Eco-friendly Estate</option>` + S.listings.map(l=>`<option value="${esc(l.id)}" ${l.id===id?"selected":""}>${esc(l.title)}</option>`).join("");
+    body.innerHTML = `<div class="adm"><div class="panel adm-card"><h3>Landing page slideshow</h3>
+      <p class="note" style="margin:0">Images shown in the strip above the two buttons on the landing page. Give each a caption and, if you like, the listing it opens when clicked.</p>
+      <div>${sl.map((x,i)=>`<div class="slide-row" data-slide="${i}"><img src="${esc(x.src)}" alt="" data-slidelb="${i}"><input class="input" data-cap="${i}" placeholder="Caption" value="${esc(x.caption||"")}">
+        <select class="input" data-link="${i}">${opts(x.link||"")}</select><button class="btn xs" data-rmslide="${i}">Remove</button></div>`).join("") || `<p class="note">No slideshow images yet.</p>`}</div>
+      <div class="adm-row"><label class="btn sm">Add images<input type="file" accept="image/jpeg,image/png,image/webp" multiple hidden id="addSlides"></label>
+        ${sl.length?`<button class="btn sm solid" id="saveSlides">Save captions and links</button>`:""}</div>
+      <label class="check"><input type="checkbox" id="slWith" ${S.slidesWithListings?"checked":""}> Also show listing photos, Botleng images and approved plans in the slideshow</label></div></div>`;
+    $("#slWith").onchange = async e => { S.slidesWithListings=e.target.checked; await API.setSetting("slideshow_with_listings", e.target.checked); renderFilm(); toast("Saved."); };
+    if($("#saveSlides")) $("#saveSlides").onclick = async () => { S.slides = S.slides.map((x,i)=>({...x, caption:$(`[data-cap="${i}"]`).value.trim(), link:$(`[data-link="${i}"]`).value})); await API.setSetting("slideshow", S.slides); renderFilm(); toast("Slideshow saved."); };
+  }
+  else if(S.adm==="icons"){
+    body.innerHTML = `<div class="adm"><div class="panel adm-card"><h3>Tile graphics</h3>
+      <p class="note" style="margin:0">Your line drawing for each land use. They appear on Property Search tiles (on a pastel of each website's brand colour) and on development tiles that have no photo (on white). Use SVG, or PNG/WebP with a transparent background.</p>
+      <div class="lu-grid">${LAND_USES.map(u=>`<div class="lu-card"><b style="font-family:var(--fd);font-weight:500">${u}</b><div class="pv"><img src="${esc(iconFor(u))}" alt=""></div>
+        <span class="note">${(S.luIcons||{})[u]?"Your drawing":"Default drawing"}</span>
+        <div class="adm-row"><label class="btn xs">Upload<input type="file" accept="image/svg+xml,image/png,image/webp" hidden data-luup="${esc(u)}"></label>${(S.luIcons||{})[u]?`<button class="btn xs" data-lureset="${esc(u)}">Use default</button>`:""}</div></div>`).join("")}</div></div></div>`;
+  }
   else if(S.adm==="settings"){
     body.innerHTML = `<div class="adm"><div class="panel adm-card"><h3>Free advertising days</h3><p class="note" style="margin:0">Default number of free days for newly approved public ads (you can change it per ad when approving).</p>
       <div class="adm-row"><select class="input" style="width:auto" id="defFree">${[1,2,3,4,5].map(n=>`<option ${n===S.defFree?"selected":""}>${n}</option>`).join("")}</select><button class="btn sm solid" id="saveFree">Save</button></div></div>
+      <div class="panel adm-card"><h3>Website brand colours</h3><p class="note" style="margin:0">The collector detects each website's main colour; tiles use a pastel of it behind your line drawing. Change one here if the detected colour is wrong.</p>
+      ${Object.keys(S.feedSources||{}).length ? Object.entries(S.feedSources).map(([d,v])=>`<div class="adm-row"><input type="color" data-brand="${esc(d)}" value="${esc((S.brandOverride||{})[d]||v.color||"#cccccc")}"><span style="min-width:200px">${esc(v.name||d)}</span><span class="note">${esc(d)}</span><span style="width:46px;height:24px;border:1px solid var(--hair);border-radius:3px;background:${pastelOf(d)}"></span></div>`).join("")+`<div><button class="btn sm solid" id="saveBrand">Save colours</button></div>` : `<span class="note">Appears after the collector's first run.</span>`}</div>
       <div class="panel adm-card"><h3>Property Search feed</h3><p class="note" style="margin:0">Property Search listings populate automatically from the external feed; they aren't edited here.</p>
-      <span class="note">Feed: ${CONFIG.externalFeedUrl?esc(CONFIG.externalFeedUrl):"not connected — showing sample data"} · ${EXT.length} listings loaded</span></div>
+      <span class="note">Feed: ${CONFIG.externalFeedUrl?esc(CONFIG.externalFeedUrl):"not connected"} · ${EXT.length} listings loaded</span></div>
       <div class="panel adm-card"><h3>Data</h3><div class="mode-flag">${API.mode==="demo"?"Demo mode — data is stored in this browser only. Add your Supabase details in CONFIG to go live.":"Connected to Supabase."}</div>
       ${API.mode==="demo"?`<div><button class="btn sm" id="resetDemo">Reset demo data</button></div>`:""}</div></div>`;
+    if($("#saveBrand")) $("#saveBrand").onclick=async()=>{ const o={}; $$("[data-brand]").forEach(i=>{ o[i.dataset.brand]=i.value; }); S.brandOverride=o; await API.setSetting("brand_colors",o); renderExt(); renderAdmin(); toast("Colours saved."); };
     $("#saveFree").onclick=async()=>{ await API.setSetting("default_free_days", +$("#defFree").value); S.defFree=+$("#defFree").value; toast("Saved."); };
     if($("#resetDemo")) $("#resetDemo").onclick=async()=>{ Demo.db=Demo.seed(); Demo.save(); await refreshAll(); toast("Demo data reset."); };
   }
@@ -1389,6 +1454,9 @@ $("#admBody").addEventListener("click", async e => {
   const pl=e.target.closest("[data-plotlb]"); if(pl){ openLightbox(plot(pl.dataset.plotlb).plans,+pl.dataset.i,pl.dataset.plotlb+" — approved plan"); return; }
   const fl=e.target.closest("[data-featlb]"); if(fl){ openLightbox(S.featured,+fl.dataset.featlb,"Featured images"); return; }
   const rp=e.target.closest("[data-rmplan]"); if(rp){ const id=rp.dataset.rmplan, p=plot(id), plans=p.plans.filter((_,i)=>i!==+rp.dataset.i); await API.savePlot(id,{plans}); await refreshPlots(); renderAdmin(); return; }
+  const rs=e.target.closest("[data-rmslide]"); if(rs){ S.slides=S.slides.filter((_,i)=>i!==+rs.dataset.rmslide); await API.setSetting("slideshow",S.slides); renderFilm(); renderAdmin(); return; }
+  const sv=e.target.closest("[data-slidelb]"); if(sv){ openLightbox(S.slides.map(x=>x.src), +sv.dataset.slidelb, "Landing slideshow"); return; }
+  const lr=e.target.closest("[data-lureset]"); if(lr){ const o={...(S.luIcons||{})}; delete o[lr.dataset.lureset]; S.luIcons=o; await API.setSetting("landuse_icons",o); renderAdmin(); renderGrids(); renderExt(); return; }
   const rf=e.target.closest("[data-rmfeat]"); if(rf){ const f=S.featured.filter((_,i)=>i!==+rf.dataset.rmfeat); await API.setSetting("featured_images",f); S.featured=f; drawRenders(); renderAdmin(); return; }
   const b=e.target.closest("[data-act]"); if(!b) return;
   const id=b.dataset.id, l=S.all.find(x=>x.id===id), days=()=>Math.max(1,+($(`[data-days="${id}"]`)?.value)||7), reason=()=>$(`[data-reason="${id}"]`)?.value.trim()||"";
@@ -1413,6 +1481,11 @@ $("#admBody").addEventListener("change", async e => {
   const ap=e.target.closest("[data-addplan]");
   if(ap && ap.files.length){ const id=ap.dataset.addplan; try{ toast("Uploading plans…"); const urls=[]; for(const f of ap.files){ if(ALLOWED.includes(f.type)) urls.push(await API.upload(f,"admin")); }
       await API.savePlot(id,{...pickPlot(id),plans:[...plot(id).plans,...urls]}); await refreshPlots(); renderAdmin(); toast("Plans added."); }catch(err){ toast(err.message); } }
+  if(e.target.id==="addSlides" && e.target.files.length){ try{ toast("Uploading…"); const add=[];
+      for(const f of e.target.files){ if(ALLOWED.includes(f.type)) add.push({src: await API.upload(f,"admin"), caption:"", link:""}); }
+      S.slides=[...(S.slides||[]), ...add]; await API.setSetting("slideshow",S.slides); renderFilm(); renderAdmin(); toast(`${add.length} image(s) added.`); }catch(err){ toast(err.message); } }
+  const lu=e.target.closest("[data-luup]");
+  if(lu && lu.files[0]){ try{ const url=await API.uploadRaw(lu.files[0]); S.luIcons={...(S.luIcons||{}), [lu.dataset.luup]:url}; await API.setSetting("landuse_icons",S.luIcons); renderAdmin(); renderGrids(); renderExt(); toast("Drawing saved."); }catch(err){ toast(err.message); } }
   if(e.target.id==="addFeat" && e.target.files.length){ try{ toast("Uploading…"); const room=CONFIG.maxRenders-(S.featured||[]).length; const urls=[];
       for(const f of [...e.target.files].slice(0,room)){ if(ALLOWED.includes(f.type)) urls.push(await API.upload(f,"admin")); }
       S.featured=[...(S.featured||[]),...urls]; await API.setSetting("featured_images",S.featured); drawRenders(); renderAdmin(); toast("Image added."); }catch(err){ toast(err.message); } }
@@ -1422,32 +1495,8 @@ const pickPlot = id => { const p=plot(id); return {status:p.status, price:p.pric
 /* ============================================================
    PROPERTY SEARCH (external ads)
    ============================================================ */
-const EXTERNAL = [
-  {id:"X01",title:"Residential site with water connection",loc:"Maseru West",country:"Lesotho",region:"LS",deal:"Sale",use:"Residential",size:800,cond:"Vacant land",price:220000,cur:"LSL",days:2,desc:"Level residential site in a quiet street, water connected, power on the boundary. Lease available."},
-  {id:"X02",title:"Four-bedroom house with outbuilding",loc:"Ha Abia, Maseru",country:"Lesotho",region:"LS",deal:"Sale",use:"Residential",size:1100,cond:"Good",price:1650000,cur:"LSL",days:5,desc:"Family home with double garage, staff quarters and established garden."},
-  {id:"X03",title:"Commercial building — ground floor shops",loc:"Hlotse, Leribe",country:"Lesotho",region:"LS",deal:"Sale",use:"Commercial",size:640,cond:"Fair",price:2400000,cur:"LSL",days:9,desc:"Row of four shops with tenants in place. Roof and finishes need some attention."},
-  {id:"X04",title:"Farm land with borehole",loc:"Mafeteng",country:"Lesotho",region:"LS",deal:"Sale",use:"Agricultural",size:52000,cond:"Vacant land",price:480000,cur:"LSL",days:12,desc:"Arable land with borehole and partial fencing, 8 km from town."},
-  {id:"X05",title:"Office space to let, 120 m²",loc:"Kingsway, Maseru",country:"Lesotho",region:"LS",deal:"Rent",use:"Commercial",size:120,cond:"Good",price:14500,cur:"LSL",days:1,per:"month",desc:"Open-plan first-floor office with two parking bays and backup power."},
-  {id:"X06",title:"Old house to renovate on large stand",loc:"Teyateyaneng, Berea",country:"Lesotho",region:"LS",deal:"Sale",use:"Residential",size:1500,cond:"Needs renovation",price:390000,cur:"LSL",days:20,desc:"Structurally sound older house; roof, plumbing and electrics need replacing."},
-  {id:"X07",title:"Mixed-use site near border post",loc:"Maputsoe",country:"Lesotho",region:"LS",deal:"Sale",use:"Mixed use",size:2400,cond:"Vacant land",price:950000,cur:"LSL",days:4,desc:"Strategic site for retail, logistics or lodging near the border crossing."},
-  {id:"X08",title:"Two-bed flat to rent",loc:"Mohale's Hoek",country:"Lesotho",region:"LS",deal:"Rent",use:"Residential",size:75,cond:"Good",price:4200,cur:"LSL",days:3,per:"month",desc:"Secure complex, prepaid electricity, close to schools."},
-  {id:"X09",title:"Industrial yard with workshop",loc:"Ha Thetsane Industrial",country:"Lesotho",region:"LS",deal:"Rent",use:"Industrial",size:3000,cond:"Fair",price:28000,cur:"LSL",days:15,per:"month",desc:"Fenced yard with 400 m² workshop, three-phase power and loading bay."},
-  {id:"X10",title:"Vacant stand in town",loc:"Ficksburg",country:"South Africa",region:"BORDER",deal:"Sale",use:"Residential",size:1250,cond:"Vacant land",price:320000,cur:"ZAR",days:6,desc:"Serviced stand in a residential area close to the border bridge."},
-  {id:"X11",title:"Guesthouse with 8 rooms",loc:"Ladybrand",country:"South Africa",region:"BORDER",deal:"Sale",use:"Hospitality",size:2100,cond:"Good",price:3950000,cur:"ZAR",days:11,desc:"Operating guesthouse sold as a going concern; furniture included."},
-  {id:"X12",title:"Smallholding with cottage",loc:"Clocolan",country:"South Africa",region:"BORDER",deal:"Sale",use:"Agricultural",size:85000,cond:"Fair",price:1350000,cur:"ZAR",days:18,desc:"Smallholding with cottage, dam and grazing camps."},
-  {id:"X13",title:"Retail unit to let on main street",loc:"Wepener",country:"South Africa",region:"BORDER",deal:"Rent",use:"Commercial",size:180,cond:"Good",price:9500,cur:"ZAR",days:7,per:"month",desc:"Street-front retail unit with storage room."},
-  {id:"X14",title:"Three-bedroom house",loc:"Matatiele",country:"South Africa",region:"BORDER",deal:"Sale",use:"Residential",size:990,cond:"Good",price:1180000,cur:"ZAR",days:8,desc:"Family house with garage and garden flat."},
-  {id:"X15",title:"Church / community hall site",loc:"Zastron",country:"South Africa",region:"BORDER",deal:"Sale",use:"Institutional",size:2600,cond:"Vacant land",price:260000,cur:"ZAR",days:25,desc:"Site zoned for institutional use."},
-  {id:"X16",title:"Mountain lodge plot",loc:"Fouriesburg",country:"South Africa",region:"BORDER",deal:"Sale",use:"Recreational",size:40000,cond:"Vacant land",price:890000,cur:"ZAR",days:14,desc:"Scenic land for a lodge or hiking camp, gravel road access."},
-  {id:"X17",title:"Townhouse in secure estate",loc:"Gaborone",country:"Botswana",region:"WORLD",deal:"Sale",use:"Residential",size:210,cond:"New",price:1900000,cur:"BWP",days:3,desc:"New three-bedroom townhouse with solar geyser."},
-  {id:"X18",title:"Apartment near the Waterfront",loc:"Cape Town",country:"South Africa",region:"WORLD",deal:"Sale",use:"Residential",size:95,cond:"Good",price:4200000,cur:"ZAR",days:2,desc:"Two-bedroom apartment with sea views and 24-hour security."},
-  {id:"X19",title:"Warehouse to let",loc:"Durban",country:"South Africa",region:"WORLD",deal:"Rent",use:"Industrial",size:1800,cond:"Good",price:95000,cur:"ZAR",days:10,per:"month",desc:"High-roof warehouse with dock levellers."},
-  {id:"X20",title:"Restored townhouse",loc:"Lisbon",country:"Portugal",region:"WORLD",deal:"Sale",use:"Residential",size:160,cond:"New",price:780000,cur:"EUR",days:6,desc:"Fully restored four-storey townhouse in a historic quarter."},
-  {id:"X21",title:"Coastal building plot",loc:"Kilifi",country:"Kenya",region:"WORLD",deal:"Sale",use:"Residential",size:2000,cond:"Vacant land",price:65000,cur:"USD",days:21,desc:"Beach-access plot with title deed."},
-  {id:"X22",title:"Shopfront to let",loc:"Manchester",country:"United Kingdom",region:"WORLD",deal:"Rent",use:"Commercial",size:85,cond:"Fair",price:1800,cur:"GBP",days:4,per:"month",desc:"High-street unit with rear storage."},
-  {id:"X23",title:"Eco farm with cabins",loc:"Tasmania",country:"Australia",region:"WORLD",deal:"Sale",use:"Recreational",size:180000,cond:"Good",price:1150000,cur:"USD",days:30,desc:"Off-grid farm with three rental cabins."},
-  {id:"X24",title:"Renovation project farmhouse",loc:"Dordogne",country:"France",region:"WORLD",deal:"Sale",use:"Residential",size:4500,cond:"Needs renovation",price:145000,cur:"EUR",days:16,desc:"Stone farmhouse and barn on generous land, needs full renovation."}
-].map(x => ({...x, source:"Sample source", url:"https://example.com/listing/" + x.id.toLowerCase()}));
+const EXTERNAL = [];   // collected ads arrive in feed.json
+
 /* last pointer type: mouse, pen or touch (for tap-to-preview on phones) */
 let lastPtr = "mouse";
 document.addEventListener("pointerdown", e => { lastPtr = e.pointerType || "mouse"; }, true);
@@ -1465,13 +1514,6 @@ function flagHTML(x){
   if(!/^[a-z]{2}$/.test(cc)) return `<span class="flag" aria-hidden="true">${fallback}</span>`;
   return `<img class="flag" src="https://flagcdn.com/w40/${cc}.png" alt="${esc(x.country)} flag" loading="lazy" onerror="this.outerHTML='<span class=&quot;flag&quot; aria-hidden=&quot;true&quot;>${fallback}</span>'">`;
 }
-/* coordinates of the sample ads (a real feed should send lat/lng with each ad) */
-const SAMPLE_LL = {X01:[-29.320,27.470],X02:[-29.345,27.515],X03:[-28.872,28.046],X04:[-29.823,27.237],X05:[-29.312,27.488],X06:[-29.149,27.749],
-  X07:[-28.886,27.900],X08:[-30.151,27.477],X09:[-29.362,27.528],X10:[-28.875,27.876],X11:[-29.195,27.459],X12:[-28.913,27.566],X13:[-29.731,27.035],
-  X14:[-30.343,28.806],X15:[-30.302,27.084],X16:[-28.620,28.208],X17:[-24.654,25.908],X18:[-33.918,18.423],X19:[-29.858,31.021],X20:[38.722,-9.139],
-  X21:[-3.630,39.849],X22:[53.481,-2.243],X23:[-42.882,147.327],X24:[45.184,0.721]};
-EXTERNAL.forEach(x => { const ll=SAMPLE_LL[x.id]; if(ll){ x.lat=ll[0]; x.lng=ll[1]; } });
-
 /* ============================================================
    MAP FILTER — continent → country → district/province → town
    Outlines: Natural Earth (public domain), simplified.
@@ -1652,7 +1694,6 @@ SITES.forEach(annotate);
    Set collect:true for a source only after checking both. Ads from a listed domain with
    collect:false are always hidden, whatever the feed says. */
 const SOURCES = {   // kept in step with collector/sources.json (checked 24 Dec 2026)
-  "Sample source": { collect:true },
   "propmarket.co.ls": { collect:true },
   "landmarkproperties.estate": { collect:true },
   "sotholandproperties.co.ls": { collect:true },
@@ -1737,7 +1778,7 @@ function siteHost(x){ return x.source; }
 const priceTxt = (x, cur) => x.price==null ? "POA" : money(x.conv ?? conv(x.price,x.cur,cur), cur);
 const sizeTxt = x => x.size ? area(x.size) : "size not stated";
 const agoTxt = x => x.days==null ? "" : (x.days===0 ? "today" : x.days===1 ? "1 day ago" : x.days+" days ago");
-const tileImg = x => (x.img && /^https?:\/\//.test(x.img)) ? x.img : ph(hash(x.id)+5, /Residential|Hospitality/.test(x.use) && x.cond!=="Vacant land" ? "house" : (/Commercial|Industrial|Institutional|Healthcare/.test(x.use) ? "block" : "land"));
+
 function lineHTML(x, cur){
   if(x.kind==="site") return `<a class="line" href="${esc(x.url)}" target="_blank" rel="noopener noreferrer">
     <div style="min-width:0"><div class="t">${esc(x.title)}</div><div class="d">${flagHTML(x)}<span>Property site · ${esc(x.loc)} · ${esc(x.desc)}</span></div></div>
@@ -1749,15 +1790,15 @@ function lineHTML(x, cur){
 }
 function tileHTML(x, cur){
   if(x.kind==="site") return `<a class="tile" href="${esc(x.url)}" target="_blank" rel="noopener noreferrer">
-    <div class="ti-img ti-site">${esc(x.title.split(" — ")[0])}<span class="tag muted">Property site</span></div>
-    <div class="ti-b"><div class="t">${esc(x.title)}</div><div class="d">${flagHTML(x)}<span>${esc(x.loc)}</span></div><div>${esc(x.desc)}</div>
-    <div class="pr" style="font-size:14px">Visit site ↗</div><div class="src">${esc(siteHost(x))} · link only</div></div></a>`;
+    <div class="ti-img ti-site" style="background:#fff">${esc(x.title.split(" — ")[0])}<span class="tag muted">Property site</span></div>
+    <div class="ti-b"><div class="t">${esc(x.title)}</div><div class="d">${flagHTML(x)}<span>${esc(x.loc)}</span></div>
+    <div class="pr" style="font-size:14px">Visit site ↗</div></div></a>`;
   return `<button class="tile" data-ext="${esc(x.id)}">
-    <div class="ti-img"><img src="${esc(tileImg(x))}" alt="" loading="lazy"><span class="tag">${x.deal==="Rent"?"To rent":"For sale"}</span></div>
+    <div class="ti-img ti-icon" style="background:${pastelOf(x.source)}"><img class="lu" src="${esc(iconFor(x.use))}" alt="${esc(x.use)}" loading="lazy">
+      <span class="tag">${x.deal==="Rent"?"To rent":"For sale"}</span><span class="ti-src">${esc(x.source)}</span></div>
     <div class="ti-b"><div class="t">${esc(x.title)}</div><div class="d">${flagHTML(x)}<span>${esc(x.loc)}, ${esc(x.country)}</span></div>
-    <div>${esc(x.use)} · ${sizeTxt(x)} · ${esc(x.cond)}</div>
-    <div class="pr">${priceTxt(x,cur)}${x.per&&x.price!=null?` <span class="note">/ ${esc(x.per)}</span>`:""}</div>
-    <div class="src">${esc(x.source)}${agoTxt(x)?" · "+agoTxt(x):""}</div></div></button>`;
+    <div>${esc(x.use)} · ${sizeTxt(x)}</div>
+    <div class="pr">${priceTxt(x,cur)}${x.per&&x.price!=null?` <span class="note">/ ${esc(x.per)}</span>`:""}</div></div></button>`;
 }
 function renderExt(){
   const r=filtered(), cur=$("#x-cur").value, nAds=r.filter(x=>x.kind!=="site").length, nSites=r.length-nAds;
@@ -1766,9 +1807,9 @@ function renderExt(){
   $("#x-count").textContent = `${parts.join(" + ")} · ${where}`;
   $$("#viewSeg button").forEach(b=>b.setAttribute("aria-pressed", b.dataset.view===xs.view));
   const box=$("#x-lines"); box.classList.toggle("tiles", xs.view==="tiles");
-  box.innerHTML = r.length ? r.slice(0,xs.shown).map(x => xs.view==="tiles" ? tileHTML(x,cur) : lineHTML(x,cur)).join("")
-    : (xs.show==="ads" && !EXT.length ? `<div class="empty">No collected ads yet. The collector gathers new ads twice a day; meanwhile see <b>Property sites</b>.</div>`
-      : `<div class="empty">Nothing matches. Try another area on the map, widen the search to <b>Worldwide</b>, or clear filters.</div>`);
+  const interim = (!EXT.length && xs.show!=="sites") ? `<div class="interim" style="grid-column:1/-1">Collected ads are on their way. They're gathered from property websites twice a day${S.feedOk?"":" and will appear here shortly"}. Meanwhile, browse the property sites listed below.</div>` : "";
+  box.innerHTML = interim + (r.length ? r.slice(0,xs.shown).map(x => xs.view==="tiles" ? tileHTML(x,cur) : lineHTML(x,cur)).join("")
+    : (interim ? "" : `<div class="empty">Nothing matches. Try another area on the map, widen the search to <b>Worldwide</b>, or clear filters.</div>`));
   $("#x-more").hidden = r.length <= xs.shown;
   const active = [xs.show!=="all", xs.deal!=="Any", $("#x-loc").value, $("#x-use").value!=="Any", $("#x-cond").value!=="Any", $("#x-smin").value||$("#x-smax").value, $("#x-pmin").value||$("#x-pmax").value].filter(Boolean).length;
   $("#filtCount").textContent = active ? `· ${active} active` : "";
@@ -1797,9 +1838,11 @@ async function loadFeed(){
     const ads = Array.isArray(d) ? d : (d.ads || []);
     EXT = ads.filter(adAllowed).map(x => ({...x, deal: x.deal==="Rent"?"Rent":"Sale", cond: x.cond || "Not stated"})); EXT.forEach(annotate);
     if(!Array.isArray(d) && Array.isArray(d.sites)){ SITES = d.sites.map(x => ({...x, kind:"site"})); SITES.forEach(annotate); }
+    S.feedSources = (!Array.isArray(d) && d.sources) || {}; S.feedOk = true;
+    $("#sampleFlag").hidden = !d.generated;
     $("#sampleFlag").textContent = d.generated ? `Updated ${new Date(d.generated).toLocaleString("en-ZA",{day:"numeric",month:"short",hour:"2-digit",minute:"2-digit"})}` : "Collected ads coming soon";
     fillLocations(); renderExt();
-  }catch(e){ /* no feed reachable (e.g. opened from a computer): keep the sample data */ }
+  }catch(e){ /* no feed reachable (e.g. opened from a computer): the interim message stays */ }
 }
 
 /* ============================================================
@@ -1838,11 +1881,15 @@ let FILM = [];
 function shuffle(a){ for(let i=a.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); [a[i],a[j]]=[a[j],a[i]]; } return a; }
 function renderFilm(){
   const items = [];
+  (S.slides||[]).forEach(sl => items.push({ src: sl.src, kind: sl.link==="botleng" ? "featured" : (sl.link ? "listing" : "slide"), id: sl.link,
+    tag: sl.link==="botleng" ? "Featured development" : (sl.link ? "Listing" : "land.co.ls"), title: sl.caption || "land.co.ls", sub: "" }));
+  if(S.slidesWithListings !== false){
   S.listings.forEach(l => (l.images||[]).forEach(src => items.push({ src, kind:"listing", id:l.id,
     tag: (l.source==="development"?"Development":"Private listing") + " · " + (l.deal==="rent"?"Short stay":"For sale"),
     title: l.title, sub: [l.location||l.district, l.deal==="rent" ? money(l.price,l.currency)+" / night" : (l.price ? money(l.price,l.currency) : "Co-development")].filter(Boolean).join(" · ") })));
   (S.featured||[]).forEach(src => items.push({ src, kind:"featured", tag:"Featured development", title:"Botleng Eco-friendly Estate", sub:"Maputsoe, Leribe" }));
   PLOT_IDS.forEach(id => { const p=plot(id); p.plans.forEach(src => items.push({ src, kind:"plot", id, tag:"Botleng · approved plan", title:`${id} — ${p.desc}`, sub: p.price ? money(p.price,"LSL") : STATUS[p.status].label })); });
+  }
   const film=$("#film"), track=$("#filmTrack");
   if(!items.length){ film.hidden=true; track.innerHTML=""; FILM=[]; return; }
   FILM = shuffle(items);
@@ -1862,7 +1909,7 @@ $("#filmTrack").addEventListener("click", e => {
   const it=FILM[+f.dataset.film];
   if(it.kind==="listing"){ const l=S.listings.find(x=>x.id===it.id); if(!l) return; goTo(l.deal==="rent"?"rent":"buy"); openListing(l.id); }
   else if(it.kind==="plot"){ goTo("buy"); selectPlot(it.id); $("#plotPanel").scrollIntoView({behavior:"smooth",block:"nearest"}); }
-  else { goTo("buy"); $("#plan").scrollIntoView({behavior:"smooth",block:"start"}); }
+  else if(it.kind==="featured"){ goTo("buy"); $("#plan").scrollIntoView({behavior:"smooth",block:"start"}); }
 });
 
 /* ============================================================
@@ -1873,11 +1920,13 @@ async function refreshMine(){ S.mine = S.user ? await API.listMine(S.user) : [];
 async function refreshAll(){
   try{
     S.user = await API.user();
-    const [listings, plots, featured, defFree] = await Promise.all([API.listPublic(), API.getPlots(), API.getSetting("featured_images",[]), API.getSetting("default_free_days",3)]);
+    const [listings, plots, featured, defFree, slides, withL, icons, brandOv] = await Promise.all([API.listPublic(), API.getPlots(), API.getSetting("featured_images",[]), API.getSetting("default_free_days",3),
+      API.getSetting("slideshow",[]), API.getSetting("slideshow_with_listings",true), API.getSetting("landuse_icons",{}), API.getSetting("brand_colors",{})]);
+    S.slides=slides||[]; S.slidesWithListings=withL!==false; S.luIcons=icons||{}; S.brandOverride=brandOv||{};
     S.listings=listings; S.plotOv=plots; S.featured=featured||[]; S.defFree=+defFree||3;
     S.mine = S.user ? await API.listMine(S.user) : [];
   }catch(err){ console.error(err); toast("Couldn't load listings. Check the connection settings."); }
-  renderAcct(); renderGrids(); renderSell(); drawPlan(); drawRenders(); renderFilm(); if(S.selPlot) selectPlot(S.selPlot);
+  renderAcct(); renderGrids(); renderSell(); drawPlan(); drawRenders(); renderFilm(); renderExt(); if(S.selPlot) selectPlot(S.selPlot);
   if(!$("#v-admin").hidden) renderAdmin();
 }
 (async function init(){

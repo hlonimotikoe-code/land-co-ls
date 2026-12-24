@@ -29,6 +29,7 @@ ROOT = HERE.parent
 FEED = ROOT / "feed.json"
 STATE = HERE / "state.json"          # first-seen dates per ad
 GEOCACHE = HERE / "geocache.json"    # town -> [lat, lng]
+BRAND = HERE / "brand.json"          # site -> detected brand colour (re-checked monthly)
 STALE_DAYS = 3                        # keep a failed source's ads this long
 
 # Known towns first, so OpenStreetMap is only asked about new places.
@@ -342,6 +343,34 @@ def parse_generic(html: str, url: str, list_deal: str | None, cut_similar: bool 
     }
 
 
+def _rgb(hexv: str):
+    h = hexv.lstrip("#")
+    if len(h) == 3: h = "".join(c * 2 for c in h)
+    return tuple(int(h[i:i + 2], 16) for i in (0, 2, 4))
+
+
+def brand_colour(html: str, base: str, fetch: "Fetcher") -> str | None:
+    """The site's dominant brand colour: its theme-color, else the most used saturated colour in its CSS."""
+    soup = BeautifulSoup(html, "html.parser")
+    meta = soup.find("meta", attrs={"name": "theme-color"})
+    if meta and re.fullmatch(r"#[0-9a-fA-F]{3}(?:[0-9a-fA-F]{3})?", (meta.get("content") or "").strip()):
+        return meta["content"].strip().lower()
+    css = " ".join(t.get_text() for t in soup.find_all("style")) + " " + " ".join(t.get("style", "") for t in soup.find_all(style=True))
+    host = urlparse(base).netloc
+    sheets = [urljoin(base, l["href"]) for l in soup.find_all("link", href=True) if "stylesheet" in (l.get("rel") or [])]
+    for href in [h for h in sheets if urlparse(h).netloc == host and not re.search(r"font|icon|bootstrap|wp-includes|plugins", h)][:2]:
+        css += " " + (fetch.get(href) or "")
+    counts = {}
+    for m in re.finditer(r"#([0-9a-fA-F]{6}|[0-9a-fA-F]{3})\b|rgba?\(\s*(\d+)\s*,\s*(\d+)\s*,\s*(\d+)", css):
+        rgb = _rgb(m.group(1)) if m.group(1) else tuple(int(m.group(i)) for i in (2, 3, 4))
+        mx, mn = max(rgb), min(rgb)
+        if mx < 40 or mn > 215 or (mx - mn) < 60:      # skip black, white and greys
+            continue
+        key = "#%02x%02x%02x" % rgb
+        counts[key] = counts.get(key, 0) + 1
+    return max(counts, key=counts.get) if counts else None
+
+
 def with_page(url: str, param: str, n: int) -> str:
     if n <= 1:
         return url
@@ -377,6 +406,7 @@ def run() -> int:
     cfg = load_json(HERE / "sources.json", {})
     fetch = Fetcher(cfg.get("user_agent", "landcolsBot/1.0"), float(cfg.get("request_delay_seconds", 4)))
     state = load_json(STATE, {})
+    brand = load_json(BRAND, {})
     cache = load_json(GEOCACHE, {})
     old = load_json(FEED, {})
     old_ads = old.get("ads", []) if isinstance(old, dict) else []
@@ -407,6 +437,10 @@ def run() -> int:
                 if not html:
                     break
                 list_ok = True
+                b = brand.get(src["domain"], {})
+                if not b.get("color") or (now.date() - datetime.fromisoformat(b.get("checked", "1970-01-01")).date()).days > 30:
+                    col = brand_colour(html, base, fetch)
+                    if col: brand[src["domain"]] = {"color": col, "checked": today}
                 found = list(dict.fromkeys(find_links(html, base, pattern, src["domain"])))
                 t = BeautifulSoup(html, "html.parser").title
                 log(f"  list page {n}: {len(html)} bytes, {len(found)} ad links, title: {(t.string or '').strip()[:70] if t else '-'}")
@@ -450,10 +484,12 @@ def run() -> int:
     # forget first-seen dates of ads that are gone
     live = {a["url"] for a in ads}
     state = {u: d for u, d in state.items() if u in live}
-    feed = {"generated": now.isoformat(timespec="seconds"), "ads": ads, "sites": sites, "report": report}
+    srcs = {x["domain"]: {"name": x["name"], "color": brand.get(x["domain"], {}).get("color")} for x in cfg.get("sources", []) if x.get("mode") == "collect"}
+    feed = {"generated": now.isoformat(timespec="seconds"), "ads": ads, "sites": sites, "sources": srcs, "report": report}
     FEED.write_text(json.dumps(feed, ensure_ascii=False, indent=1), encoding="utf-8")
     STATE.write_text(json.dumps(state, indent=1), encoding="utf-8")
     GEOCACHE.write_text(json.dumps(cache, indent=1), encoding="utf-8")
+    BRAND.write_text(json.dumps(brand, indent=1), encoding="utf-8")
     log("\n".join(report))
     log(f"feed.json: {len(ads)} ads, {len(sites)} site links")
     return 0

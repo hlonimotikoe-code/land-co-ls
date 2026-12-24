@@ -11,7 +11,7 @@ LISTS = {
  "myproperty.co.za/properties/free-state/ladybrand/for-sale": '<a href="/en-za/for-sale/farm/free-state/ladybrand/ladybrand-central/483-sqm/2428015">x</a><a href="/en-za/for-sale/vacant-land/free-state/ladybrand/ladybrand-central/1250-sqm/2400001">x</a>',
  "myproperty.co.za/properties/free-state/ficksburg/to-rent": '<a href="/en-za/to-rent/house/free-state/ficksburg/ficksburg-central/3-bedroom/2500002">x</a>',
  "propmarket.co.ls/?c=property&t=sale": '<a href="/properties/SkyxV2_9I9fUz2QhHYH-P">Tsimo</a><a href="/?c=agencies">Agencies</a>',
- "landmarkproperties.estate/listings": '<a href="/listings/double-storey">House</a><a href="/listings/flat-to-let-maseru">Flat</a><a href="/listings">All</a>',
+ "landmarkproperties.estate/listings": '<style>.btn{background:#1f6f43}.nav{color:#1f6f43}.x{color:#222}</style><a href="/listings/double-storey">House</a><a href="/listings/flat-to-let-maseru">Flat</a><a href="/listings">All</a>',
  "sotholandproperties.co.ls/properties_sale": '<a href="property-details?id=89fded66c98b">Ground Floor</a>',
  "creativeproperties.co.ls/property_action_category/for-sale/": '<a href="https://creativeproperties.co.ls/properties/new-housing-development-now-selling_under-construction/">New</a><a href="https://creativeproperties.co.ls/properties/7275/">7275</a><a href="https://creativeproperties.co.ls/properties/rental-home_ha-thetsane/">Rental</a>',
  "lesothohousing.org.ls/": '<a href="https://lesothohousing.org.ls/property/manobo/">Manobo</a><a href="https://lesothohousing.org.ls/property/police-post-qs-nek/">Police Post</a>',
@@ -66,6 +66,7 @@ def test_run(tmp=None):
     assert "police-post-qs-nek" not in ads, "sold developments are skipped"
     assert all(a["lat"] and a["permitted"] for a in feed["ads"])
     assert not any("views" in a["desc"] or "Spacious" in a["desc"] for a in feed["ads"]), "descriptions must not be copied"
+    assert feed["sources"]["landmarkproperties.estate"]["color"] == "#1f6f43", feed["sources"]
     srcs = {s["source"] for s in feed["sites"]}
     assert {"property24.com", "wropo.com", "agentiz.com", "myproperty.co.ls", "zillow.com", "myproperty.co.za"} <= srcs and "propmarket.co.ls" not in srcs
     print(len(feed["ads"]), "ads;", len(feed["sites"]), "site links"); print("\n".join(feed["report"][:7]))
