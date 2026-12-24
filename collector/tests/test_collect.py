@@ -23,11 +23,11 @@ DETAILS = {
  "SkyxV2_9I9fUz2QhHYH-P": page("Tsimo for Sale", "Mikaeleng, Roma Ts'imo Roma, Maseru 5.3 Acres (21,448 sqm) M300,000.00 Negotiable. Lovely views over the valley."),
  "double-storey": page("House for sale", "For Sale House Lesotho, Maseru, Thetsane West 4 bedrooms R 6 100 000 Spacious family home."),
  "flat-to-let-maseru": page("Flat to let", "To Let Flat Maseru West M 4 500 per month 2 bedrooms"),
- "89fded66c98b": page("Ground Floor", "LSL 1,300,000.00 Sale Three bedrooms in the serene Ha Pena-Pena neighborhood. House 188 square meters, site 566 square meters."),
+ "89fded66c98b": page("Ground Floor", "LSL 1,300,000.00 Sale See also our rentals. Three bedrooms in the serene Ha Pena-Pena neighborhood. House 188 square meters, site 566 square meters."),
  "new-housing-development-now-selling_under-construction": page("New Housing Development Now Selling_Under Construction", "M 1,700,000 Per House Maseru 3 2"),
  "7275": page("Beautiful, Highly Finished House for Sale_Serious Potential Buyers ONLY", ", Maseru. Up-Market Property For Sale. City: Maseru Area: Lower Thetsane Country: Lesotho Bedrooms: 4 Similar Listings Rental Home_Lower Thetsane M 8 000 per month Office to let Maseru West M 15 000"),
  "rental-home_ha-thetsane": page("Rental Home_Ha Thetsane", "City: Maseru Area: Ha Thetsane M 8 000 Bedrooms: 2 Similar Listings House for Sale M 2 000 000"),
- "manobo": page("Manobo", "Now Selling Sites Manobo, Maseru district residential sites"),
+ "manobo": page("Manobo", "Now Selling Latest Properties Sites Manobo, Masowe, Maseru district residential sites 450 m²"),
  "police-post-qs-nek": page("Police Post Qs Nek", "Sold Houses"),
 }
 
@@ -60,9 +60,9 @@ def test_run(tmp=None):
     chk("SkyxV2_9I9fUz2QhHYH-P", price=300000, cur="LSL", use="Agricultural", town="Roma", size=21448, deal="Sale")
     chk("double-storey", price=6100000, cur="ZAR", town="Maseru", deal="Sale", size=None, loc="Thetsane, Maseru")
     chk("flat-to-let-maseru", deal="Rent", price=4500, per="month", cur="LSL")
-    chk("89fded66c98b", price=1300000, cur="LSL", loc="Ha Pena-Pena, Maseru", size=566, cond="Not stated")
+    chk("89fded66c98b", deal="Sale", price=1300000, cur="LSL", loc="Ha Pena-Pena, Maseru", size=566, cond="Not stated")
     chk("new-housing-development-now-selling_under-construction", price=1700000, town="Maseru")
-    chk("manobo", price=None, town="Maseru", cond="Vacant land")
+    chk("manobo", price=None, town="Maseru", cond="Vacant land", size=450, loc="Masowe, Maseru")
     assert "police-post-qs-nek" not in ads, "sold developments are skipped"
     assert all(a["lat"] and a["permitted"] for a in feed["ads"])
     assert not any("views" in a["desc"] or "Spacious" in a["desc"] for a in feed["ads"]), "descriptions must not be copied"

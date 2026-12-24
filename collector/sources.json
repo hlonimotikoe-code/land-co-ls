@@ -128,7 +128,8 @@
    ],
    "max_list_pages": 1,
    "page_param": "page",
-   "detail_link_pattern": "/property/[a-z0-9-]+/?$"
+   "detail_link_pattern": "/property/[a-z0-9-]+/?$",
+   "cut_similar": false
   },
   {
    "id": "myproperty",

@@ -266,7 +266,7 @@ KIND_WORDS = [("tsimo", "Field (tsimo)", "Agricultural", "Vacant land"), ("farm"
               ("lodge", "Lodge", "Hospitality", "Not stated"), ("house", "House", "Residential", "Not stated"), ("home", "House", "Residential", "Not stated")]
 
 
-def parse_generic(html: str, url: str, list_deal: str | None) -> dict | None:
+def parse_generic(html: str, url: str, list_deal: str | None, cut_similar: bool = True) -> dict | None:
     """For agency sites without a fixed URL layout: reads the ad's heading area for facts only."""
     soup = BeautifulSoup(html, "html.parser")
     for t in soup(["script", "style", "nav", "footer", "header", "noscript"]):
@@ -280,7 +280,7 @@ def parse_generic(html: str, url: str, list_deal: str | None) -> dict | None:
     cut = re.search(r"\b(similar (?:listings|properties)|related (?:listings|properties)|other properties|you may also like|"
                     r"featured (?:listings|properties)|recent (?:listings|properties)|latest (?:listings|properties)|more properties)\b", window, re.I)
     full_window = window
-    if cut and cut.start() > len(heading):
+    if cut_similar and cut and cut.start() > len(heading):
         window = window[:cut.start()]
     low = (heading + " " + window).lower()
 
@@ -288,7 +288,11 @@ def parse_generic(html: str, url: str, list_deal: str | None) -> dict | None:
         log("  skipped (sold):", url); return None
     rent_cue = re.search(r"\bto (?:let|rent)\b|for rent|\brental\b|per month|/month|p/m\b|monthly", low)
     sale_cue = re.search(r"\bfor sale\b|now selling", heading.lower())
-    deal = "Rent" if (rent_cue and not sale_cue) else ("Sale" if sale_cue else (list_deal or "Sale"))
+    rent_head = re.search(r"\bto (?:let|rent)\b|for rent|\brental\b", heading.lower())
+    if sale_cue: deal = "Sale"                       # the ad's own title wins
+    elif rent_head: deal = "Rent"
+    elif list_deal: deal = list_deal                  # then the list it came from (for-sale / to-rent page)
+    else: deal = "Rent" if rent_cue else "Sale"       # then words in the ad
     kind, use, cond = "Property", "Residential", "Not stated"
     hit = next(((k, u, c) for w, k, u, c in KIND_WORDS if re.search(r"\b" + re.escape(w) + r"s?\b", heading.lower())), None)
     if not hit:   # otherwise the type word that comes first in the ad's text
@@ -419,7 +423,7 @@ def run() -> int:
             html = fetch.get(url)
             if not html:
                 continue
-            ad = parse_detail(html, url) if src.get("parser") == "myproperty_za" else parse_generic(html, url, deals.get(url))
+            ad = parse_detail(html, url) if src.get("parser") == "myproperty_za" else parse_generic(html, url, deals.get(url), src.get("cut_similar", True))
             if not ad:
                 continue
             ll = geocode(ad["town"], src.get("country", ""), cache, fetch)
