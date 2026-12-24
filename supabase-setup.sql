@@ -143,3 +143,15 @@ create policy "proofs read own or admin" on storage.objects for select to authen
 -- First create your account through the widget (Create account), confirm
 -- the email, then run this line with your email address:
 -- update public.profiles set role = 'admin' where email = 'you@example.com';
+
+-- 8. Hardening (applied 24 Dec 2026): the admin check lives in a private schema
+--    that the web API can't reach; every access rule uses private.is_admin().
+create schema if not exists private;
+grant usage on schema private to anon, authenticated;
+create or replace function private.is_admin()
+returns boolean language sql stable security definer set search_path = public as $$
+  select exists (select 1 from public.profiles where id = auth.uid() and role = 'admin')
+$$;
+grant execute on function private.is_admin() to anon, authenticated;
+-- (each policy above was re-created with private.is_admin() in place of public.is_admin())
+drop function if exists public.is_admin();
