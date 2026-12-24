@@ -1,0 +1,243 @@
+{
+ "generated": null,
+ "ads": [],
+ "sites": [
+  {
+   "title": "MyProperty Lesotho",
+   "url": "http://www.myproperty.co.ls/status/for-sale/",
+   "loc": "Lesotho",
+   "desc": "Houses, sites and commercial property in Lesotho.",
+   "country": "Lesotho",
+   "region": "LS",
+   "id": "site-myproperty_ls",
+   "source": "myproperty.co.ls"
+  },
+  {
+   "title": "Property LS",
+   "url": "https://www.property.co.ls/",
+   "loc": "Lesotho",
+   "desc": "Houses, apartments and land in Lesotho.",
+   "country": "Lesotho",
+   "region": "LS",
+   "id": "site-property_ls",
+   "source": "property.co.ls"
+  },
+  {
+   "title": "Wropo Lesotho",
+   "url": "https://ls.wropo.com/category/real-estate",
+   "loc": "Lesotho",
+   "desc": "Classified ads, real estate section.",
+   "country": "Lesotho",
+   "region": "LS",
+   "id": "site-wropo",
+   "source": "wropo.com"
+  },
+  {
+   "title": "Agentiz Lesotho",
+   "url": "https://ls.agentiz.com/",
+   "loc": "Lesotho",
+   "desc": "Classified ads; few property listings.",
+   "country": "Lesotho",
+   "region": "LS",
+   "id": "site-agentiz",
+   "source": "agentiz.com"
+  },
+  {
+   "title": "Property24 — Ladybrand",
+   "url": "https://www.property24.com/for-sale/ladybrand/free-state/583",
+   "loc": "Ladybrand",
+   "desc": "Property for sale in Ladybrand.",
+   "country": "South Africa",
+   "region": "BORDER",
+   "lat": -29.195,
+   "lng": 27.459,
+   "id": "site-p24_ladybrand",
+   "source": "property24.com"
+  },
+  {
+   "title": "Property24 — Ficksburg",
+   "url": "https://www.property24.com/for-sale/ficksburg/free-state/580",
+   "loc": "Ficksburg",
+   "desc": "Property for sale in Ficksburg.",
+   "country": "South Africa",
+   "region": "BORDER",
+   "lat": -28.875,
+   "lng": 27.876,
+   "id": "site-p24_ficksburg",
+   "source": "property24.com"
+  },
+  {
+   "title": "Private Property",
+   "url": "https://www.privateproperty.co.za/",
+   "loc": "South Africa",
+   "desc": "All of South Africa; search by town.",
+   "country": "South Africa",
+   "region": "BORDER",
+   "id": "site-privateproperty",
+   "source": "privateproperty.co.za"
+  },
+  {
+   "title": "Pam Golding — Eastern Free State",
+   "url": "https://www.pamgolding.co.za/property-search/country-living-properties-for-sale-eastern-region-free-state/6822",
+   "loc": "Clarens, Fouriesburg and nearby",
+   "desc": "Country property in the Eastern Free State.",
+   "country": "South Africa",
+   "region": "BORDER",
+   "lat": -28.62,
+   "lng": 28.208,
+   "id": "site-pg_efs",
+   "source": "pamgolding.co.za"
+  },
+  {
+   "title": "Pam Golding — Ficksburg",
+   "url": "https://www.pamgolding.co.za/property-search/properties-for-sale-ficksburg/418",
+   "loc": "Ficksburg",
+   "desc": "Property for sale in Ficksburg.",
+   "country": "South Africa",
+   "region": "BORDER",
+   "lat": -28.875,
+   "lng": 27.876,
+   "id": "site-pg_ficksburg",
+   "source": "pamgolding.co.za"
+  },
+  {
+   "title": "RE/MAX — Ladybrand",
+   "url": "https://www.remax.co.za/property/for-sale/south-africa/free-state/ladybrand",
+   "loc": "Ladybrand",
+   "desc": "Estate agency listings in Ladybrand.",
+   "country": "South Africa",
+   "region": "BORDER",
+   "lat": -29.195,
+   "lng": 27.459,
+   "id": "site-remax",
+   "source": "remax.co.za"
+  },
+  {
+   "title": "Gumtree — Ladybrand",
+   "url": "https://www.gumtree.co.za/s-houses-flats-for-sale/ladybrand/v1c9074l3100639p1",
+   "loc": "Ladybrand",
+   "desc": "Classified ads: houses and flats for sale.",
+   "country": "South Africa",
+   "region": "BORDER",
+   "lat": -29.195,
+   "lng": 27.459,
+   "id": "site-gumtree",
+   "source": "gumtree.co.za"
+  },
+  {
+   "title": "Rightmove",
+   "url": "https://www.rightmove.co.uk/property-for-sale.html",
+   "loc": "United Kingdom",
+   "desc": "UK property for sale.",
+   "country": "United Kingdom",
+   "region": "WORLD",
+   "id": "site-rightmove",
+   "source": "rightmove.co.uk"
+  },
+  {
+   "title": "Rightmove Overseas",
+   "url": "https://www.rightmove.co.uk/overseas-property.html",
+   "loc": "Many countries",
+   "desc": "Overseas property in many countries.",
+   "country": "",
+   "region": "WORLD",
+   "id": "site-rightmove_os",
+   "source": "rightmove.co.uk"
+  },
+  {
+   "title": "Zoopla",
+   "url": "https://www.zoopla.co.uk/for-sale/",
+   "loc": "United Kingdom",
+   "desc": "UK property for sale.",
+   "country": "United Kingdom",
+   "region": "WORLD",
+   "id": "site-zoopla",
+   "source": "zoopla.co.uk"
+  },
+  {
+   "title": "OnTheMarket",
+   "url": "https://www.onthemarket.com/for-sale/",
+   "loc": "United Kingdom",
+   "desc": "UK property for sale.",
+   "country": "United Kingdom",
+   "region": "WORLD",
+   "id": "site-onthemarket",
+   "source": "onthemarket.com"
+  },
+  {
+   "title": "Bayut",
+   "url": "https://www.bayut.com/for-sale/property/uae/",
+   "loc": "United Arab Emirates",
+   "desc": "UAE property for sale.",
+   "country": "United Arab Emirates",
+   "region": "WORLD",
+   "id": "site-bayut",
+   "source": "bayut.com"
+  },
+  {
+   "title": "Property Finder",
+   "url": "https://www.propertyfinder.ae/en/buy/dubai/properties-for-sale.html",
+   "loc": "Dubai",
+   "desc": "Dubai property for sale.",
+   "country": "United Arab Emirates",
+   "region": "WORLD",
+   "lat": 25.2,
+   "lng": 55.27,
+   "id": "site-propertyfinder",
+   "source": "propertyfinder.ae"
+  },
+  {
+   "title": "Zillow",
+   "url": "https://www.zillow.com/homes/for_sale/",
+   "loc": "United States",
+   "desc": "US homes for sale.",
+   "country": "United States of America",
+   "region": "WORLD",
+   "id": "site-zillow",
+   "source": "zillow.com"
+  },
+  {
+   "title": "Realtor.com",
+   "url": "https://www.realtor.com/",
+   "loc": "United States",
+   "desc": "US homes for sale.",
+   "country": "United States of America",
+   "region": "WORLD",
+   "id": "site-realtor",
+   "source": "realtor.com"
+  },
+  {
+   "title": "Domain",
+   "url": "https://www.domain.com.au/sale/",
+   "loc": "Australia",
+   "desc": "Australian property for sale.",
+   "country": "Australia",
+   "region": "WORLD",
+   "id": "site-domain",
+   "source": "domain.com.au"
+  },
+  {
+   "title": "Idealista Spain",
+   "url": "https://www.idealista.com/en/",
+   "loc": "Spain",
+   "desc": "Spanish property (English site).",
+   "country": "Spain",
+   "region": "WORLD",
+   "id": "site-idealista_es",
+   "source": "idealista.com"
+  },
+  {
+   "title": "Idealista Portugal",
+   "url": "https://www.idealista.pt/en/",
+   "loc": "Portugal",
+   "desc": "Portuguese property (English site).",
+   "country": "Portugal",
+   "region": "WORLD",
+   "id": "site-idealista_pt",
+   "source": "idealista.pt"
+  }
+ ],
+ "report": [
+  "Waiting for the first collector run."
+ ]
+}

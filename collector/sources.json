@@ -1,0 +1,590 @@
+{
+ "_readme": "Each source is either 'collect' (its ads are gathered) or 'link' (shown only as a property-site link). A source may be 'collect' ONLY if its robots.txt allows our pages AND its terms of use do not forbid automated collection or copying. The collector re-checks robots.txt on every run and falls back to 'link' automatically if a page is blocked. Terms can't be checked automatically: re-read them before 'terms_checked' is 6 months old.",
+ "user_agent": "landcolsBot/1.0 (+https://land.co.ls; property listings index)",
+ "request_delay_seconds": 4,
+ "max_ads_per_source": 80,
+ "sources": [
+  {
+   "id": "propmarket",
+   "name": "Property Market",
+   "domain": "propmarket.co.ls",
+   "mode": "collect",
+   "parser": "generic",
+   "rules": {
+    "robots_txt": "Allows listing pages (re-checked every run).",
+    "terms": "No terms of use published; robots.txt allows the whole site.",
+    "terms_checked": "2026-12-24"
+   },
+   "country": "Lesotho",
+   "region": "LS",
+   "list_pages": [
+    {
+     "url": "https://www.propmarket.co.ls/?c=property&t=sale",
+     "deal": "Sale"
+    },
+    {
+     "url": "https://www.propmarket.co.ls/?c=property&t=rent",
+     "deal": "Rent"
+    }
+   ],
+   "max_list_pages": 1,
+   "page_param": "page",
+   "detail_link_pattern": "/properties/[A-Za-z0-9_-]{8,}$"
+  },
+  {
+   "id": "landmark",
+   "name": "Landmark Properties",
+   "domain": "landmarkproperties.estate",
+   "mode": "collect",
+   "parser": "generic",
+   "rules": {
+    "robots_txt": "Allows listing pages (re-checked every run).",
+    "terms": "No terms of use published; only a copyright line.",
+    "terms_checked": "2026-12-24"
+   },
+   "country": "Lesotho",
+   "region": "LS",
+   "list_pages": [
+    {
+     "url": "https://www.landmarkproperties.estate/listings"
+    }
+   ],
+   "max_list_pages": 1,
+   "page_param": "page",
+   "detail_link_pattern": "/listings/[a-z0-9-]+$"
+  },
+  {
+   "id": "sotholand",
+   "name": "Sotholand Properties",
+   "domain": "sotholandproperties.co.ls",
+   "mode": "collect",
+   "parser": "generic",
+   "rules": {
+    "robots_txt": "Allows listing pages (re-checked every run).",
+    "terms": "No terms of use published (the 'Terms & Condition' footer item is not a link).",
+    "terms_checked": "2026-12-24"
+   },
+   "country": "Lesotho",
+   "region": "LS",
+   "list_pages": [
+    {
+     "url": "https://www.sotholandproperties.co.ls/properties_sale",
+     "deal": "Sale"
+    },
+    {
+     "url": "https://www.sotholandproperties.co.ls/properties_rent",
+     "deal": "Rent"
+    }
+   ],
+   "max_list_pages": 1,
+   "page_param": "page",
+   "detail_link_pattern": "/property-details\\?id=[A-Za-z0-9]+$"
+  },
+  {
+   "id": "creative",
+   "name": "Creative Properties",
+   "domain": "creativeproperties.co.ls",
+   "mode": "collect",
+   "parser": "generic",
+   "rules": {
+    "robots_txt": "Allows listing pages (re-checked every run).",
+    "terms": "No terms of use published; robots.txt blocks only admin areas.",
+    "terms_checked": "2026-12-24"
+   },
+   "country": "Lesotho",
+   "region": "LS",
+   "list_pages": [
+    {
+     "url": "https://creativeproperties.co.ls/property_action_category/for-sale/",
+     "deal": "Sale"
+    },
+    {
+     "url": "https://creativeproperties.co.ls/property_action_category/for-rent/",
+     "deal": "Rent"
+    }
+   ],
+   "max_list_pages": 1,
+   "page_param": "page",
+   "detail_link_pattern": "/properties/[a-z0-9_-]+/?$"
+  },
+  {
+   "id": "lhldc",
+   "name": "Lesotho Housing (LHLDC)",
+   "domain": "lesothohousing.org.ls",
+   "mode": "collect",
+   "parser": "generic",
+   "rules": {
+    "robots_txt": "Allows listing pages (re-checked every run).",
+    "terms": "No terms of use published (privacy policy only); robots.txt allows /property/.",
+    "terms_checked": "2026-12-24"
+   },
+   "country": "Lesotho",
+   "region": "LS",
+   "list_pages": [
+    {
+     "url": "https://lesothohousing.org.ls/",
+     "deal": "Sale"
+    }
+   ],
+   "max_list_pages": 1,
+   "page_param": "page",
+   "detail_link_pattern": "/property/[a-z0-9-]+/?$"
+  },
+  {
+   "id": "myproperty",
+   "name": "MyProperty SA",
+   "domain": "myproperty.co.za",
+   "mode": "collect",
+   "parser": "myproperty_za",
+   "rules": {
+    "robots_txt": "Allows listing pages (re-checked every run).",
+    "terms": "No terms of use published; privacy policy says nothing on automated access.",
+    "terms_checked": "2026-12-24"
+   },
+   "country": "South Africa",
+   "region": "BORDER",
+   "list_pages": [
+    {
+     "url": "https://www.myproperty.co.za/properties/free-state/ladybrand/for-sale"
+    },
+    {
+     "url": "https://www.myproperty.co.za/properties/free-state/ladybrand/to-rent"
+    },
+    {
+     "url": "https://www.myproperty.co.za/en-za/for-sale/free-state/ficksburg"
+    },
+    {
+     "url": "https://www.myproperty.co.za/properties/free-state/ficksburg/for-sale"
+    },
+    {
+     "url": "https://www.myproperty.co.za/properties/free-state/ficksburg/to-rent"
+    },
+    {
+     "url": "https://www.myproperty.co.za/properties/free-state/clocolan/for-sale"
+    },
+    {
+     "url": "https://www.myproperty.co.za/properties/free-state/fouriesburg/for-sale"
+    },
+    {
+     "url": "https://www.myproperty.co.za/properties/free-state/wepener/for-sale"
+    },
+    {
+     "url": "https://www.myproperty.co.za/properties/free-state/zastron/for-sale"
+    }
+   ],
+   "max_list_pages": 3,
+   "page_param": "page",
+   "detail_link_pattern": "/(?:en-za/)?(?:for-sale|to-rent)/[a-z0-9-]+/[a-z0-9-]+/[a-z0-9-]+/[^\\\"'#?\\s]*?/\\d{5,}"
+  },
+  {
+   "id": "myproperty_ls",
+   "name": "MyProperty Lesotho",
+   "domain": "myproperty.co.ls",
+   "mode": "link",
+   "rules": {
+    "terms": "Every visitor is put through a browser check, which blocks automated visitors.",
+    "terms_checked": "2026-12-24"
+   },
+   "link": {
+    "title": "MyProperty Lesotho",
+    "url": "http://www.myproperty.co.ls/status/for-sale/",
+    "loc": "Lesotho",
+    "desc": "Houses, sites and commercial property in Lesotho.",
+    "country": "Lesotho",
+    "region": "LS"
+   }
+  },
+  {
+   "id": "property_ls",
+   "name": "Property LS",
+   "domain": "property.co.ls",
+   "mode": "link",
+   "rules": {
+    "terms": "Listings load only with JavaScript, which the collector can't read (not forbidden).",
+    "terms_checked": "2026-12-24"
+   },
+   "link": {
+    "title": "Property LS",
+    "url": "https://www.property.co.ls/",
+    "loc": "Lesotho",
+    "desc": "Houses, apartments and land in Lesotho.",
+    "country": "Lesotho",
+    "region": "LS"
+   }
+  },
+  {
+   "id": "wropo",
+   "name": "Wropo Lesotho",
+   "domain": "wropo.com",
+   "mode": "link",
+   "rules": {
+    "terms": "Terms section 14.2 forbid scraping, data mining or extracting information.",
+    "terms_checked": "2026-12-24"
+   },
+   "link": {
+    "title": "Wropo Lesotho",
+    "url": "https://ls.wropo.com/category/real-estate",
+    "loc": "Lesotho",
+    "desc": "Classified ads, real estate section.",
+    "country": "Lesotho",
+    "region": "LS"
+   }
+  },
+  {
+   "id": "agentiz",
+   "name": "Agentiz Lesotho",
+   "domain": "agentiz.com",
+   "mode": "link",
+   "rules": {
+    "terms": "User Agreement prohibits automated tools to access the website.",
+    "terms_checked": "2026-12-24"
+   },
+   "link": {
+    "title": "Agentiz Lesotho",
+    "url": "https://ls.agentiz.com/",
+    "loc": "Lesotho",
+    "desc": "Classified ads; few property listings.",
+    "country": "Lesotho",
+    "region": "LS"
+   }
+  },
+  {
+   "id": "p24_ladybrand",
+   "name": "Property24 — Ladybrand",
+   "domain": "property24.com",
+   "mode": "link",
+   "rules": {
+    "terms": "Terms of Use item 2 forbid robots, spiders or automatic devices.",
+    "terms_checked": "2026-12-24"
+   },
+   "link": {
+    "title": "Property24 — Ladybrand",
+    "url": "https://www.property24.com/for-sale/ladybrand/free-state/583",
+    "loc": "Ladybrand",
+    "desc": "Property for sale in Ladybrand.",
+    "country": "South Africa",
+    "region": "BORDER",
+    "lat": -29.195,
+    "lng": 27.459
+   }
+  },
+  {
+   "id": "p24_ficksburg",
+   "name": "Property24 — Ficksburg",
+   "domain": "property24.com",
+   "mode": "link",
+   "rules": {
+    "terms": "Terms of Use item 2 forbid robots, spiders or automatic devices.",
+    "terms_checked": "2026-12-24"
+   },
+   "link": {
+    "title": "Property24 — Ficksburg",
+    "url": "https://www.property24.com/for-sale/ficksburg/free-state/580",
+    "loc": "Ficksburg",
+    "desc": "Property for sale in Ficksburg.",
+    "country": "South Africa",
+    "region": "BORDER",
+    "lat": -28.875,
+    "lng": 27.876
+   }
+  },
+  {
+   "id": "privateproperty",
+   "name": "Private Property",
+   "domain": "privateproperty.co.za",
+   "mode": "link",
+   "rules": {
+    "terms": "Terms not confirmed to allow automated collection, so shown as a link only.",
+    "terms_checked": "2026-12-24"
+   },
+   "link": {
+    "title": "Private Property",
+    "url": "https://www.privateproperty.co.za/",
+    "loc": "South Africa",
+    "desc": "All of South Africa; search by town.",
+    "country": "South Africa",
+    "region": "BORDER"
+   }
+  },
+  {
+   "id": "pg_efs",
+   "name": "Pam Golding — Eastern Free State",
+   "domain": "pamgolding.co.za",
+   "mode": "link",
+   "rules": {
+    "terms": "Terms not confirmed to allow automated collection, so shown as a link only.",
+    "terms_checked": "2026-12-24"
+   },
+   "link": {
+    "title": "Pam Golding — Eastern Free State",
+    "url": "https://www.pamgolding.co.za/property-search/country-living-properties-for-sale-eastern-region-free-state/6822",
+    "loc": "Clarens, Fouriesburg and nearby",
+    "desc": "Country property in the Eastern Free State.",
+    "country": "South Africa",
+    "region": "BORDER",
+    "lat": -28.62,
+    "lng": 28.208
+   }
+  },
+  {
+   "id": "pg_ficksburg",
+   "name": "Pam Golding — Ficksburg",
+   "domain": "pamgolding.co.za",
+   "mode": "link",
+   "rules": {
+    "terms": "Terms not confirmed to allow automated collection, so shown as a link only.",
+    "terms_checked": "2026-12-24"
+   },
+   "link": {
+    "title": "Pam Golding — Ficksburg",
+    "url": "https://www.pamgolding.co.za/property-search/properties-for-sale-ficksburg/418",
+    "loc": "Ficksburg",
+    "desc": "Property for sale in Ficksburg.",
+    "country": "South Africa",
+    "region": "BORDER",
+    "lat": -28.875,
+    "lng": 27.876
+   }
+  },
+  {
+   "id": "remax",
+   "name": "RE/MAX — Ladybrand",
+   "domain": "remax.co.za",
+   "mode": "link",
+   "rules": {
+    "terms": "Legal disclaimer forbids copying without permission and names screen and database scraping.",
+    "terms_checked": "2026-12-24"
+   },
+   "link": {
+    "title": "RE/MAX — Ladybrand",
+    "url": "https://www.remax.co.za/property/for-sale/south-africa/free-state/ladybrand",
+    "loc": "Ladybrand",
+    "desc": "Estate agency listings in Ladybrand.",
+    "country": "South Africa",
+    "region": "BORDER",
+    "lat": -29.195,
+    "lng": 27.459
+   }
+  },
+  {
+   "id": "gumtree",
+   "name": "Gumtree — Ladybrand",
+   "domain": "gumtree.co.za",
+   "mode": "link",
+   "rules": {
+    "terms": "Terms of Use section 5 forbid data mining robots or extraction tools.",
+    "terms_checked": "2026-12-24"
+   },
+   "link": {
+    "title": "Gumtree — Ladybrand",
+    "url": "https://www.gumtree.co.za/s-houses-flats-for-sale/ladybrand/v1c9074l3100639p1",
+    "loc": "Ladybrand",
+    "desc": "Classified ads: houses and flats for sale.",
+    "country": "South Africa",
+    "region": "BORDER",
+    "lat": -29.195,
+    "lng": 27.459
+   }
+  },
+  {
+   "id": "rightmove",
+   "name": "Rightmove",
+   "domain": "rightmove.co.uk",
+   "mode": "link",
+   "rules": {
+    "terms": "Terms not confirmed to allow automated collection, so shown as a link only.",
+    "terms_checked": "2026-12-24"
+   },
+   "link": {
+    "title": "Rightmove",
+    "url": "https://www.rightmove.co.uk/property-for-sale.html",
+    "loc": "United Kingdom",
+    "desc": "UK property for sale.",
+    "country": "United Kingdom",
+    "region": "WORLD"
+   }
+  },
+  {
+   "id": "rightmove_os",
+   "name": "Rightmove Overseas",
+   "domain": "rightmove.co.uk",
+   "mode": "link",
+   "rules": {
+    "terms": "Terms not confirmed to allow automated collection, so shown as a link only.",
+    "terms_checked": "2026-12-24"
+   },
+   "link": {
+    "title": "Rightmove Overseas",
+    "url": "https://www.rightmove.co.uk/overseas-property.html",
+    "loc": "Many countries",
+    "desc": "Overseas property in many countries.",
+    "country": "",
+    "region": "WORLD"
+   }
+  },
+  {
+   "id": "zoopla",
+   "name": "Zoopla",
+   "domain": "zoopla.co.uk",
+   "mode": "link",
+   "rules": {
+    "terms": "Terms not confirmed to allow automated collection, so shown as a link only.",
+    "terms_checked": "2026-12-24"
+   },
+   "link": {
+    "title": "Zoopla",
+    "url": "https://www.zoopla.co.uk/for-sale/",
+    "loc": "United Kingdom",
+    "desc": "UK property for sale.",
+    "country": "United Kingdom",
+    "region": "WORLD"
+   }
+  },
+  {
+   "id": "onthemarket",
+   "name": "OnTheMarket",
+   "domain": "onthemarket.com",
+   "mode": "link",
+   "rules": {
+    "terms": "Terms not confirmed to allow automated collection, so shown as a link only.",
+    "terms_checked": "2026-12-24"
+   },
+   "link": {
+    "title": "OnTheMarket",
+    "url": "https://www.onthemarket.com/for-sale/",
+    "loc": "United Kingdom",
+    "desc": "UK property for sale.",
+    "country": "United Kingdom",
+    "region": "WORLD"
+   }
+  },
+  {
+   "id": "bayut",
+   "name": "Bayut",
+   "domain": "bayut.com",
+   "mode": "link",
+   "rules": {
+    "terms": "Terms not confirmed to allow automated collection, so shown as a link only.",
+    "terms_checked": "2026-12-24"
+   },
+   "link": {
+    "title": "Bayut",
+    "url": "https://www.bayut.com/for-sale/property/uae/",
+    "loc": "United Arab Emirates",
+    "desc": "UAE property for sale.",
+    "country": "United Arab Emirates",
+    "region": "WORLD"
+   }
+  },
+  {
+   "id": "propertyfinder",
+   "name": "Property Finder",
+   "domain": "propertyfinder.ae",
+   "mode": "link",
+   "rules": {
+    "terms": "Terms not confirmed to allow automated collection, so shown as a link only.",
+    "terms_checked": "2026-12-24"
+   },
+   "link": {
+    "title": "Property Finder",
+    "url": "https://www.propertyfinder.ae/en/buy/dubai/properties-for-sale.html",
+    "loc": "Dubai",
+    "desc": "Dubai property for sale.",
+    "country": "United Arab Emirates",
+    "region": "WORLD",
+    "lat": 25.2,
+    "lng": 55.27
+   }
+  },
+  {
+   "id": "zillow",
+   "name": "Zillow",
+   "domain": "zillow.com",
+   "mode": "link",
+   "rules": {
+    "terms": "Terms not confirmed to allow automated collection, so shown as a link only.",
+    "terms_checked": "2026-12-24"
+   },
+   "link": {
+    "title": "Zillow",
+    "url": "https://www.zillow.com/homes/for_sale/",
+    "loc": "United States",
+    "desc": "US homes for sale.",
+    "country": "United States of America",
+    "region": "WORLD"
+   }
+  },
+  {
+   "id": "realtor",
+   "name": "Realtor.com",
+   "domain": "realtor.com",
+   "mode": "link",
+   "rules": {
+    "terms": "Terms not confirmed to allow automated collection, so shown as a link only.",
+    "terms_checked": "2026-12-24"
+   },
+   "link": {
+    "title": "Realtor.com",
+    "url": "https://www.realtor.com/",
+    "loc": "United States",
+    "desc": "US homes for sale.",
+    "country": "United States of America",
+    "region": "WORLD"
+   }
+  },
+  {
+   "id": "domain",
+   "name": "Domain",
+   "domain": "domain.com.au",
+   "mode": "link",
+   "rules": {
+    "terms": "Terms not confirmed to allow automated collection, so shown as a link only.",
+    "terms_checked": "2026-12-24"
+   },
+   "link": {
+    "title": "Domain",
+    "url": "https://www.domain.com.au/sale/",
+    "loc": "Australia",
+    "desc": "Australian property for sale.",
+    "country": "Australia",
+    "region": "WORLD"
+   }
+  },
+  {
+   "id": "idealista_es",
+   "name": "Idealista Spain",
+   "domain": "idealista.com",
+   "mode": "link",
+   "rules": {
+    "terms": "Terms not confirmed to allow automated collection, so shown as a link only.",
+    "terms_checked": "2026-12-24"
+   },
+   "link": {
+    "title": "Idealista Spain",
+    "url": "https://www.idealista.com/en/",
+    "loc": "Spain",
+    "desc": "Spanish property (English site).",
+    "country": "Spain",
+    "region": "WORLD"
+   }
+  },
+  {
+   "id": "idealista_pt",
+   "name": "Idealista Portugal",
+   "domain": "idealista.pt",
+   "mode": "link",
+   "rules": {
+    "terms": "Terms not confirmed to allow automated collection, so shown as a link only.",
+    "terms_checked": "2026-12-24"
+   },
+   "link": {
+    "title": "Idealista Portugal",
+    "url": "https://www.idealista.pt/en/",
+    "loc": "Portugal",
+    "desc": "Portuguese property (English site).",
+    "country": "Portugal",
+    "region": "WORLD"
+   }
+  }
+ ]
+}

@@ -36,7 +36,9 @@ a{color:inherit}
 .frame:hover,.frame:focus-visible{border-color:#f0a868;background:#fde4cf}
 .frame:focus-visible{outline:2px solid var(--st-reserved);outline-offset:-2px}
 .frame .cap{position:absolute;left:0;right:0;bottom:0;background:rgba(255,255,255,.96);color:var(--ink);text-align:left;padding:8px 10px;font-size:12px;line-height:1.35;opacity:0;transform:translateY(100%);transition:opacity .2s,transform .2s}
-.frame:hover .cap,.frame:focus-visible .cap{opacity:1;transform:none}
+.frame:hover .cap,.frame:focus-visible .cap,.frame.tap .cap{opacity:1;transform:none}
+.frame.tap{border-color:#f0a868;background:#fde4cf}
+.film.paused .film-track{animation-play-state:paused}
 .frame .cap b{display:block;font-family:var(--fd);font-weight:500;font-size:13.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .frame .cap i{font-style:normal;color:var(--muted);font-size:10.5px;letter-spacing:.06em;text-transform:uppercase}
 @media (prefers-reduced-motion:reduce){ .film{overflow-x:auto} .film-track{animation:none} }
@@ -88,6 +90,18 @@ h3{font-family:var(--fd);font-weight:500;font-size:17px;margin:0}
 .estate{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(300px,1fr)}
 .estate-plan{padding:14px 22px 22px;border-right:1px solid var(--line)}
 .plan svg{width:100%;height:auto;display:block}
+.zoomwrap{position:relative}
+.plan svg,.mp-svg svg{-webkit-user-select:none;user-select:none}
+.feat-actions{display:flex;gap:10px;align-items:center}
+.zoomctl{display:inline-flex;border:1px solid var(--line);border-radius:4px;overflow:hidden;background:#fff}
+.zoomctl button{width:34px;height:33px;border:0;background:#fff;cursor:pointer;font-size:17px;line-height:1;font-family:var(--fd)}
+.zoomctl button+button{border-left:1px solid var(--line)}
+.plan .len{transition:opacity .2s}
+.plan.dims-off .len{opacity:0}
+.zoomctl button:hover,.zoomctl button:active{background:#fff1e3}
+.zoomed .plan svg,.plan.zoomed svg{cursor:grab;touch-action:none}
+.plan.panning svg{cursor:grabbing}
+.bigmap.plan.zoomed{overflow:hidden}
 .plot{cursor:pointer;outline:none}
 .plot polygon{fill:#fff;stroke:#111;stroke-width:2.2;stroke-linejoin:round;transition:fill .12s}
 .plot:hover polygon,.plot:focus-visible polygon,.plot.sel polygon{fill:var(--c)}
@@ -184,6 +198,7 @@ textarea.input{resize:vertical;min-height:90px}
 .ma path{fill:#fff;stroke:#111;stroke-width:.9;vector-effect:non-scaling-stroke;stroke-linejoin:round;transition:fill .15s}
 .ma.has{cursor:pointer;outline:none}
 .hl{fill:none;stroke:#ef9f62;stroke-width:2;vector-effect:non-scaling-stroke;stroke-linejoin:round;pointer-events:none}
+.hlt.faint{fill:#a3a39d;font-weight:400}
 .hlt{font-family:var(--ft);text-anchor:middle;dominant-baseline:middle;pointer-events:none;fill:#e98a46;font-weight:600;paint-order:stroke;stroke:#fff;stroke-linejoin:round}
 .ma.sel path{fill:#f9c6a1;stroke:#f2a56e}
 .selo{fill:none;stroke:#f2a56e;stroke-width:1.4;vector-effect:non-scaling-stroke;stroke-linejoin:round;pointer-events:none}
@@ -193,8 +208,8 @@ textarea.input{resize:vertical;min-height:90px}
 .mt{cursor:pointer;outline:none}
 .mt circle{fill:#111;stroke:#fff;stroke-width:1.2;vector-effect:non-scaling-stroke}
 .mt text{font-family:var(--ft);fill:#111;dominant-baseline:middle;paint-order:stroke;stroke:#fff;stroke-width:3px;stroke-linejoin:round}
-.mt:hover circle,.mt:focus-visible circle{fill:#ef9f62}
-.mt:hover text,.mt:focus-visible text{fill:#e98a46}
+.mt:hover circle,.mt:focus-visible circle,.mt.tap circle{fill:#ef9f62}
+.mt:hover text,.mt:focus-visible text,.mt.tap text{fill:#e98a46}
 .mt.sel circle{fill:#f9c6a1;stroke:#111}
 .mt.sel text{font-weight:700}
 @media (max-width:1280px){
@@ -203,7 +218,27 @@ textarea.input{resize:vertical;min-height:90px}
   .mp-foot{grid-column:1/-1;margin-top:-10px}
 }
 @media (max-width:760px){ .mapcol{grid-template-columns:1fr} }
-.filters{padding:18px;display:flex;flex-direction:column;gap:14px;position:sticky;top:12px}
+.filters{padding:0;position:sticky;top:12px}
+.filt-toggle{display:flex;justify-content:space-between;align-items:center;width:100%;background:none;border:0;padding:14px 18px;cursor:pointer;font-family:var(--fd);font-size:15px;text-align:left}
+.filt-toggle .chev{transition:transform .2s}
+.filt-toggle[aria-expanded="false"] .chev{transform:rotate(-90deg)}
+.filt-body{padding:0 18px 18px;display:flex;flex-direction:column;gap:14px}
+.view-seg button{padding:6px 10px;font-size:12px;white-space:nowrap}
+#show button{font-size:12px;padding:8px 4px}
+.lines.tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:14px;border:0;overflow:visible}
+.tile{border:1px solid var(--line);border-radius:var(--r);overflow:hidden;background:#fff;cursor:pointer;text-align:left;padding:0;display:flex;flex-direction:column;text-decoration:none;color:inherit;font:inherit}
+.tile:hover,.tile:focus-visible,.tile:active,.line:active{background:#fff1e3}
+.tile .ti-img{aspect-ratio:4/3;background:var(--soft);border-bottom:1px solid var(--line);position:relative}
+.tile .ti-img img{width:100%;height:100%;object-fit:cover;display:block}
+.tile .ti-img .tag{position:absolute;left:8px;top:8px}
+.tile .ti-site{display:flex;align-items:center;justify-content:center;font-family:var(--fd);font-size:20px;padding:12px;text-align:center}
+.tile .ti-b{padding:10px 12px 12px;display:flex;flex-direction:column;gap:5px;font-size:12.5px;flex:1}
+.tile .t{font-family:var(--fd);font-size:14.5px;font-weight:500}
+.tile .d{display:flex;gap:6px;align-items:center;color:var(--muted)}
+.tile .pr{font-family:var(--fd);font-size:16px;margin-top:auto;padding-top:4px}
+.tile .src{font-size:11px;color:var(--muted)}
+a.line{text-decoration:none;color:inherit}
+.line .p.visit{font-size:13px}
 .searchbar{display:flex;gap:10px;margin-bottom:14px}
 .searchbar .input{font-size:15px;padding:11px 14px}
 .results-head{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:8px;flex-wrap:wrap}
@@ -270,7 +305,7 @@ textarea.input{resize:vertical;min-height:90px}
 
 @media (max-width:980px){
   .estate,.search,.sell,.dlg-grid{grid-template-columns:1fr}
-  .mapcol{grid-row:auto}
+  .filters{grid-row:1} .mapcol{grid-row:2} .search .results{grid-row:3}
   .estate-plan,.gallery{border-right:0;border-bottom:1px solid var(--line)}
   .filters,.side-sticky{position:static}
   .info-strip{grid-template-columns:1fr}
@@ -329,10 +364,10 @@ textarea.input{resize:vertical;min-height:90px}
             <h2>Botleng Eco-friendly Estate</h2>
             <p class="note" style="margin:6px 0 0">Maputsoe, Leribe · subdivided mixed-use estate with controlled access. Hover over the plan to see each plot's status; click a plot for details.</p>
           </div>
-          <button class="btn sm" id="enlargeMap">Enlarge map ⤢</button>
+          <div class="feat-actions"><div class="zoomctl" id="planZoom" role="group" aria-label="Zoom the site plan"><button type="button" data-zoom="out" aria-label="Zoom out" title="Zoom out">−</button><button type="button" data-zoom="in" aria-label="Zoom in" title="Zoom in">+</button><button type="button" data-zoom="reset" aria-label="Reset zoom" title="Reset zoom">⟲</button></div><button class="btn sm" id="enlargeMap">Enlarge map ⤢</button></div>
         </div>
         <div class="estate">
-          <div class="estate-plan"><div class="plan" id="plan"></div></div>
+          <div class="estate-plan"><div class="zoomwrap"><div class="plan" id="plan"></div></div></div>
           <div class="estate-side">
             <div class="side-sticky">
               <div id="renders"></div>
@@ -448,12 +483,20 @@ textarea.input{resize:vertical;min-height:90px}
   <!-- ================= PROPERTY SEARCH ================= -->
   <section class="view" id="v-external" hidden>
     <div class="sub">
-      <span class="note">Listings gathered from property sites across the web. land.co.ls links to the original ad; it does not verify these.</span>
+      <span class="note">Ads collected from property websites that allow it, plus links to property sites. Collected ads may have expired or changed: check with the advertiser that an ad is still valid before acting on it. land.co.ls links to the original ad; it does not verify these.</span>
       <span class="spacer"></span>
       <span class="sample-flag" id="sampleFlag">Sample data — connect your feed</span>
     </div>
     <div class="search">
       <aside class="panel filters" aria-label="Search filters">
+        <button type="button" class="filt-toggle" id="filtToggle" aria-expanded="true" aria-controls="filtBody"><span>Filters <span class="note" id="filtCount"></span></span><span class="chev" aria-hidden="true">▾</span></button>
+        <div class="filt-body" id="filtBody">
+        <div class="field"><span class="lbl">Show</span>
+          <div class="seg" id="show">
+            <button type="button" aria-pressed="true" data-show="all">All</button>
+            <button type="button" aria-pressed="false" data-show="ads">Collected ads</button>
+            <button type="button" aria-pressed="false" data-show="sites">Property sites</button>
+          </div></div>
         <div class="field"><span class="lbl">Where</span>
           <div class="seg" id="scope">
             <button type="button" aria-pressed="true" data-scope="local">Lesotho + SA border towns</button>
@@ -478,12 +521,17 @@ textarea.input{resize:vertical;min-height:90px}
         <div class="field"><label for="x-cur">Show prices in</label>
           <select class="input" id="x-cur"><option>LSL</option><option>ZAR</option><option>USD</option><option>EUR</option><option>GBP</option><option>BWP</option></select></div>
         <button class="btn sm" type="button" id="x-reset" style="align-self:flex-start">Clear filters</button>
+        </div>
       </aside>
-      <div>
+      <div class="results">
         <div class="searchbar"><input class="input" id="x-q" type="search" placeholder="Search e.g. ‘plot near border post’, ‘farm’, ‘office’…" aria-label="Search listings"></div>
         <div class="results-head">
           <div class="note" id="x-count"></div>
-          <div style="display:flex;gap:8px;align-items:center">
+          <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
+            <div class="seg view-seg" id="viewSeg" role="group" aria-label="Display">
+              <button type="button" aria-pressed="true" data-view="list" title="List">☰ List</button>
+              <button type="button" aria-pressed="false" data-view="tiles" title="Tiles">▦ Tiles</button>
+            </div>
             <label for="x-sort" class="note">Sort</label>
             <select class="input" id="x-sort" style="width:auto;padding:6px 8px"><option value="new">Newest</option><option value="pa">Price: low to high</option><option value="pd">Price: high to low</option><option value="sz">Size: largest</option></select>
           </div>
@@ -546,12 +594,19 @@ const CONFIG = {
      ?tab=… or #… on the widget's own web address overrides this. */
   startTab: "home",
 
+  /* The widget's own "land.co.ls" title block. "auto" hides it when the widget is embedded
+     in another page (e.g. Wix, whose header already shows the name). true = always show, false = never. */
+  showTitle: "auto",
+
   /* Database + accounts (Supabase). Leave blank to run in DEMO mode,
      where everything is stored in this browser only. */
   supabaseUrl: "",
   supabaseAnonKey: "",
 
-  externalFeedUrl: null,     // JSON array of external ads (shape as EXTERNAL below)
+  /* Collected ads + property-site links, written by the collector in your GitHub repository.
+     "feed.json" works when the widget is served from GitHub Pages; if you paste the widget's code
+     straight into Wix instead, use the full address, e.g. "https://yourname.github.io/land-co-ls/feed.json". */
+  externalFeedUrl: "feed.json",
   maxImages: 12, maxImageMB: 10, minLongSide: 1200, maxRentNights: 90,
   freeDaysMin: 1, freeDaysMax: 5, maxRenders: 3
 };
@@ -866,14 +921,54 @@ function planSVG(){
   }
   return s + `</svg>`;
 }
-function drawPlan(){ $("#plan").innerHTML = planSVG(); }
+/* zoom + pan for the site plan: buttons, Ctrl/pinch-wheel, drag to pan when zoomed */
+const ZM = new WeakMap();
+const zst = el => { if(!ZM.has(el)) ZM.set(el,{z:1,cx:null,cy:null}); return ZM.get(el); };
+function applyZoom(el){
+  const svg=el.querySelector("svg"); if(!svg) return; const st=zst(el);
+  if(!svg.dataset.base) svg.dataset.base=svg.getAttribute("viewBox");
+  const [x,y,w,h]=svg.dataset.base.split(/\s+/).map(Number), W=w/st.z, H=h/st.z;
+  if(st.cx==null || st.z<=1){ st.cx=x+w/2; st.cy=y+h/2; }
+  else { st.cx=Math.min(Math.max(st.cx,x+W/2),x+w-W/2); st.cy=Math.min(Math.max(st.cy,y+H/2),y+h-H/2); }
+  svg.setAttribute("viewBox", `${(st.cx-W/2).toFixed(1)} ${(st.cy-H/2).toFixed(1)} ${W.toFixed(1)} ${H.toFixed(1)}`);
+  el.classList.toggle("zoomed", st.z>1);
+  // boundary dimensions show only when they'd be legible (about 8.5px or larger on screen)
+  const px = (el.clientWidth || svg.getBoundingClientRect().width) / W;
+  el.classList.toggle("dims-off", 14*px < 8.5);
+}
+function zoomBy(el, f, px, py){
+  const st=zst(el), svg=el.querySelector("svg"); if(!svg) return;
+  const nz=Math.min(8, Math.max(0.5, st.z*f));
+  if(px!=null){ const r=svg.getBoundingClientRect(), vb=svg.getAttribute("viewBox").split(/\s+/).map(Number);
+    const ux=vb[0]+(px-r.left)/r.width*vb[2], uy=vb[1]+(py-r.top)/r.height*vb[3];
+    st.cx = ux - (ux-st.cx)*st.z/nz; st.cy = uy - (uy-st.cy)*st.z/nz; }
+  st.z=nz; if(nz<=1){ st.cx=st.cy=null; } applyZoom(el);
+}
+function attachZoom(el, ctl){
+  ctl.addEventListener("click", e => { const b=e.target.closest("[data-zoom]"); if(!b) return;
+    if(b.dataset.zoom==="in") zoomBy(el,1.5); else if(b.dataset.zoom==="out") zoomBy(el,1/1.5); else { const st=zst(el); st.z=1; st.cx=st.cy=null; applyZoom(el); } });
+  el.addEventListener("wheel", e => { if(!e.ctrlKey && !e.metaKey) return; e.preventDefault(); zoomBy(el, e.deltaY<0?1.2:1/1.2, e.clientX, e.clientY); }, {passive:false});
+  let drag=null;
+  el.addEventListener("pointerdown", e => { if(zst(el).z<=1 || e.button>0) return; drag={x:e.clientX,y:e.clientY,moved:false,id:e.pointerId}; });
+  el.addEventListener("pointermove", e => { if(!drag || e.pointerId!==drag.id) return; const dx=e.clientX-drag.x, dy=e.clientY-drag.y;
+    if(!drag.moved && Math.hypot(dx,dy)<5) return;
+    if(!drag.moved){ drag.moved=true; el.classList.add("panning"); try{ el.setPointerCapture(e.pointerId); }catch(_){} }
+    const svg=el.querySelector("svg"), r=svg.getBoundingClientRect(), vb=svg.getAttribute("viewBox").split(/\s+/).map(Number), st=zst(el);
+    st.cx -= dx*vb[2]/r.width; st.cy -= dy*vb[3]/r.height; drag.x=e.clientX; drag.y=e.clientY; applyZoom(el); });
+  const end = () => { if(drag && drag.moved){ el._noClick=true; setTimeout(()=>el._noClick=false, 0); } drag=null; el.classList.remove("panning"); };
+  el.addEventListener("pointerup", end); el.addEventListener("pointercancel", end);
+  el.addEventListener("click", e => { if(el._noClick){ e.stopPropagation(); e.preventDefault(); } }, true);
+}
+function drawPlan(){ $("#plan").innerHTML = planSVG(); applyZoom($("#plan")); }
 function wirePlan(root, onPick){
   root.addEventListener("click", e => { const g=e.target.closest(".plot"); if(g) onPick(g.dataset.plot); });
   root.addEventListener("keydown", e => { const g=e.target.closest(".plot"); if(g && (e.key==="Enter"||e.key===" ")){ e.preventDefault(); onPick(g.dataset.plot); } });
 }
 wirePlan($("#plan"), selectPlot);
+attachZoom($("#plan"), $("#planZoom"));
 $("#enlargeMap").onclick = () => {
-  openModal(`<div class="ext-body"><div><div class="eyebrow">Featured development</div><h2>Botleng Eco-friendly Estate</h2><p class="note" style="margin:4px 0 0">Hover over a plot to see its status; click to open its details.</p></div><div class="bigmap plan" id="bigPlan">${planSVG()}</div></div>`, "wide");
+  openModal(`<div class="ext-body"><div><div class="eyebrow">Featured development</div><h2>Botleng Eco-friendly Estate</h2><p class="note" style="margin:4px 0 0">Hover over a plot to see its status; click to open its details. Zoom in to read the boundary dimensions; drag to move around.</p><div class="feat-actions" style="margin-top:10px"><div class="zoomctl" id="bigZoom" role="group" aria-label="Zoom the site plan"><button type="button" data-zoom="out" aria-label="Zoom out" title="Zoom out">−</button><button type="button" data-zoom="in" aria-label="Zoom in" title="Zoom in">+</button><button type="button" data-zoom="reset" aria-label="Reset zoom" title="Reset zoom">⟲</button></div></div></div><div class="zoomwrap"><div class="bigmap plan" id="bigPlan">${planSVG()}</div></div></div>`, "wide");
+  attachZoom($("#bigPlan"), $("#bigZoom")); applyZoom($("#bigPlan"));
   wirePlan($("#bigPlan"), id => { closeModal(); selectPlot(id); $("#plotPanel").scrollIntoView({behavior:"smooth",block:"nearest"}); });
 };
 
@@ -1353,6 +1448,10 @@ const EXTERNAL = [
   {id:"X23",title:"Eco farm with cabins",loc:"Tasmania",country:"Australia",region:"WORLD",deal:"Sale",use:"Recreational",size:180000,cond:"Good",price:1150000,cur:"USD",days:30,desc:"Off-grid farm with three rental cabins."},
   {id:"X24",title:"Renovation project farmhouse",loc:"Dordogne",country:"France",region:"WORLD",deal:"Sale",use:"Residential",size:4500,cond:"Needs renovation",price:145000,cur:"EUR",days:16,desc:"Stone farmhouse and barn on generous land, needs full renovation."}
 ].map(x => ({...x, source:"Sample source", url:"https://example.com/listing/" + x.id.toLowerCase()}));
+/* last pointer type: mouse, pen or touch (for tap-to-preview on phones) */
+let lastPtr = "mouse";
+document.addEventListener("pointerdown", e => { lastPtr = e.pointerType || "mouse"; }, true);
+
 /* country flags — round bullet before the location line.
    Feed items may carry their own ISO code as `cc` (e.g. "LS"); otherwise the country name is looked up here. */
 const COUNTRY_CC = { "lesotho":"ls","south africa":"za","botswana":"bw","namibia":"na","eswatini":"sz","swaziland":"sz","zimbabwe":"zw","mozambique":"mz","zambia":"zm","malawi":"mw",
@@ -1451,7 +1550,7 @@ function mapSVG(el, o){
 }
 const hint = (el, msg) => { el.innerHTML = `<div class="mp-hint">${msg}</div>`; };
 function renderMaps(){
-  const base = EXT.filter(x => passes(x, {loc:false, map:false, scope:false}));
+  const base = (xs.show==='sites' ? [] : EXT).concat(xs.show==='ads' ? [] : SITES).filter(x => passes(x, {loc:false, map:false, scope:false}));
   const has = fn => base.some(fn);
   // 1. world — continents
   mapSVG($("#mpS1"), { box:[-168,-56,190,80], areas: GEO_MAP.continents.map(c => ({ key:c.n, name:c.n, p:c.p, lp:c.lp, sel:M.cont===c.n, has:has(x=>x._cont===c.n) })) });
@@ -1494,39 +1593,127 @@ function mapPick(level, key){
 function syncScopeButtons(){ $$("#scope button").forEach(t=>t.setAttribute("aria-pressed", t.dataset.scope===xs.scope)); }
 [["#mpS1",1],["#mpS2",2],["#mpS3",3]].forEach(([sel,level]) => {
   const el=$(sel);
-  el.addEventListener("click", e => { const t=e.target.closest("[data-town]"); if(t) return mapPick(3, t.dataset.town); const g=e.target.closest("[data-mk]"); if(g) mapPick(level, g.dataset.mk); });
+  el.addEventListener("click", e => {
+    const t=e.target.closest("[data-town]"), g=e.target.closest("[data-mk]"), hit=t||g;
+    if(!hit){ hl(e); return; }   // a place without listings: just show its name (phones)
+    const key = t ? "t:"+t.dataset.town : "a:"+g.dataset.mk;
+    // phones: first tap shows the hover state (orange outline + name), second tap selects
+    if(lastPtr!=="mouse" && el._pv!==key && !hit.classList.contains("sel")){
+      el._pv=key; el.querySelectorAll(".mt.tap").forEach(n=>n.classList.remove("tap"));
+      if(t) t.classList.add("tap"); hl({target: t ? el : g}); return; }
+    el._pv=null; t ? mapPick(3, t.dataset.town) : mapPick(level, g.dataset.mk); });
   el.addEventListener("keydown", e => { if(e.key!=="Enter" && e.key!==" ") return; const t=e.target.closest("[data-town],[data-mk]"); if(!t) return; e.preventDefault(); t.dataset.town ? mapPick(3,t.dataset.town) : mapPick(level,t.dataset.mk); });
   // orange hover outline + name drawn on an overlay, so neighbours never hide it
-  const hl = e => { const svg=el.querySelector("svg"); if(!svg) return; const g=e.target.closest(".ma.has");
+  const hl = e => { const svg=el.querySelector("svg"); if(!svg) return; const g=e.target.closest(".ma");
     const o=svg.querySelector(".hl"), t=svg.querySelector(".hlt");
-    if(!g){ o.setAttribute("d",""); t.textContent=""; return; }
-    const src=g.querySelector("text"); o.setAttribute("d", g.querySelector("path").getAttribute("d"));
+    if(!g || g.classList.contains("ctx")){ o.setAttribute("d",""); t.textContent=""; return; }
+    const has=g.classList.contains("has"), src=g.querySelector("text");
+    // places with listings: orange outline + orange name; places without: faint grey name only
+    o.setAttribute("d", has ? g.querySelector("path").getAttribute("d") : "");
+    t.classList.toggle("faint", !has);
     if(!g.classList.contains("sel")){ ["x","y","style"].forEach(k=>t.setAttribute(k, src.getAttribute(k))); t.textContent=src.textContent; } else t.textContent=""; };
   el.addEventListener("mouseover", hl); el.addEventListener("mouseleave", () => hl({target:el}));
   el.addEventListener("focusin", hl); el.addEventListener("focusout", () => hl({target:el}));
 });
 $("#mpReset").onclick = () => { M.cont=M.country=M.admin=M.town=null; syncScopeButtons(); renderExt(); };
 $("#mpBack").onclick = () => { if(M.town) M.town=null; else if(M.admin) M.admin=null; else if(M.country) M.country=null; else M.cont=null; if(!mapActive()) syncScopeButtons(); renderExt(); };
-let _mapRz; window.addEventListener("resize", () => { clearTimeout(_mapRz); _mapRz=setTimeout(renderMaps, 150); });
+let _mapRz; window.addEventListener("resize", () => { clearTimeout(_mapRz); _mapRz=setTimeout(() => { renderMaps(); applyZoom($("#plan")); if($("#bigPlan")) applyZoom($("#bigPlan")); }, 150); });
 
-let EXT = EXTERNAL.slice(); EXT.forEach(annotate);
-const xs = {scope:"local", deal:"Any", shown:10};
+/* property sites shown as links (no ad content is copied from them) */
+let SITES = [
+  {"title": "MyProperty Lesotho", "url": "http://www.myproperty.co.ls/status/for-sale/", "loc": "Lesotho", "desc": "Houses, sites and commercial property in Lesotho.", "country": "Lesotho", "region": "LS", "id": "site-myproperty_ls"},
+  {"title": "Property LS", "url": "https://www.property.co.ls/", "loc": "Lesotho", "desc": "Houses, apartments and land in Lesotho.", "country": "Lesotho", "region": "LS", "id": "site-property_ls"},
+  {"title": "Wropo Lesotho", "url": "https://ls.wropo.com/category/real-estate", "loc": "Lesotho", "desc": "Classified ads, real estate section.", "country": "Lesotho", "region": "LS", "id": "site-wropo"},
+  {"title": "Agentiz Lesotho", "url": "https://ls.agentiz.com/", "loc": "Lesotho", "desc": "Classified ads; few property listings.", "country": "Lesotho", "region": "LS", "id": "site-agentiz"},
+  {"title": "Property24 — Ladybrand", "url": "https://www.property24.com/for-sale/ladybrand/free-state/583", "loc": "Ladybrand", "desc": "Property for sale in Ladybrand.", "country": "South Africa", "region": "BORDER", "lat": -29.195, "lng": 27.459, "id": "site-p24_ladybrand"},
+  {"title": "Property24 — Ficksburg", "url": "https://www.property24.com/for-sale/ficksburg/free-state/580", "loc": "Ficksburg", "desc": "Property for sale in Ficksburg.", "country": "South Africa", "region": "BORDER", "lat": -28.875, "lng": 27.876, "id": "site-p24_ficksburg"},
+  {"title": "Private Property", "url": "https://www.privateproperty.co.za/", "loc": "South Africa", "desc": "All of South Africa; search by town.", "country": "South Africa", "region": "BORDER", "id": "site-privateproperty"},
+  {"title": "Pam Golding — Eastern Free State", "url": "https://www.pamgolding.co.za/property-search/country-living-properties-for-sale-eastern-region-free-state/6822", "loc": "Clarens, Fouriesburg and nearby", "desc": "Country property in the Eastern Free State.", "country": "South Africa", "region": "BORDER", "lat": -28.62, "lng": 28.208, "id": "site-pg_efs"},
+  {"title": "Pam Golding — Ficksburg", "url": "https://www.pamgolding.co.za/property-search/properties-for-sale-ficksburg/418", "loc": "Ficksburg", "desc": "Property for sale in Ficksburg.", "country": "South Africa", "region": "BORDER", "lat": -28.875, "lng": 27.876, "id": "site-pg_ficksburg"},
+  {"title": "RE/MAX — Ladybrand", "url": "https://www.remax.co.za/property/for-sale/south-africa/free-state/ladybrand", "loc": "Ladybrand", "desc": "Estate agency listings in Ladybrand.", "country": "South Africa", "region": "BORDER", "lat": -29.195, "lng": 27.459, "id": "site-remax"},
+  {"title": "Gumtree — Ladybrand", "url": "https://www.gumtree.co.za/s-houses-flats-for-sale/ladybrand/v1c9074l3100639p1", "loc": "Ladybrand", "desc": "Classified ads: houses and flats for sale.", "country": "South Africa", "region": "BORDER", "lat": -29.195, "lng": 27.459, "id": "site-gumtree"},
+  {"title": "Rightmove", "url": "https://www.rightmove.co.uk/property-for-sale.html", "loc": "United Kingdom", "desc": "UK property for sale.", "country": "United Kingdom", "region": "WORLD", "id": "site-rightmove"},
+  {"title": "Rightmove Overseas", "url": "https://www.rightmove.co.uk/overseas-property.html", "loc": "Many countries", "desc": "Overseas property in many countries.", "country": "", "region": "WORLD", "id": "site-rightmove_os"},
+  {"title": "Zoopla", "url": "https://www.zoopla.co.uk/for-sale/", "loc": "United Kingdom", "desc": "UK property for sale.", "country": "United Kingdom", "region": "WORLD", "id": "site-zoopla"},
+  {"title": "OnTheMarket", "url": "https://www.onthemarket.com/for-sale/", "loc": "United Kingdom", "desc": "UK property for sale.", "country": "United Kingdom", "region": "WORLD", "id": "site-onthemarket"},
+  {"title": "Bayut", "url": "https://www.bayut.com/for-sale/property/uae/", "loc": "United Arab Emirates", "desc": "UAE property for sale.", "country": "United Arab Emirates", "region": "WORLD", "id": "site-bayut"},
+  {"title": "Property Finder", "url": "https://www.propertyfinder.ae/en/buy/dubai/properties-for-sale.html", "loc": "Dubai", "desc": "Dubai property for sale.", "country": "United Arab Emirates", "region": "WORLD", "lat": 25.2, "lng": 55.27, "id": "site-propertyfinder"},
+  {"title": "Zillow", "url": "https://www.zillow.com/homes/for_sale/", "loc": "United States", "desc": "US homes for sale.", "country": "United States of America", "region": "WORLD", "id": "site-zillow"},
+  {"title": "Realtor.com", "url": "https://www.realtor.com/", "loc": "United States", "desc": "US homes for sale.", "country": "United States of America", "region": "WORLD", "id": "site-realtor"},
+  {"title": "Domain", "url": "https://www.domain.com.au/sale/", "loc": "Australia", "desc": "Australian property for sale.", "country": "Australia", "region": "WORLD", "id": "site-domain"},
+  {"title": "Idealista Spain", "url": "https://www.idealista.com/en/", "loc": "Spain", "desc": "Spanish property (English site).", "country": "Spain", "region": "WORLD", "id": "site-idealista_es"},
+  {"title": "Idealista Portugal", "url": "https://www.idealista.pt/en/", "loc": "Portugal", "desc": "Portuguese property (English site).", "country": "Portugal", "region": "WORLD", "id": "site-idealista_pt"}
+].map(x => ({...x, kind:"site", source: new URL(x.url).hostname.replace(/^www\./,"")}));
+SITES.forEach(annotate);
+
+/* Collected ads are shown ONLY from sources whose terms and robots.txt allow it.
+   Set collect:true for a source only after checking both. Ads from a listed domain with
+   collect:false are always hidden, whatever the feed says. */
+const SOURCES = {   // kept in step with collector/sources.json (checked 24 Dec 2026)
+  "Sample source": { collect:true },
+  "propmarket.co.ls": { collect:true },
+  "landmarkproperties.estate": { collect:true },
+  "sotholandproperties.co.ls": { collect:true },
+  "creativeproperties.co.ls": { collect:true },
+  "lesothohousing.org.ls": { collect:true },
+  "myproperty.co.za": { collect:true },
+  "agentiz.com": { collect:false },
+  "bayut.com": { collect:false },
+  "domain.com.au": { collect:false },
+  "facebook.com": { collect:false },
+  "gumtree.co.za": { collect:false },
+  "idealista.com": { collect:false },
+  "idealista.pt": { collect:false },
+  "myproperty.co.ls": { collect:false },
+  "onthemarket.com": { collect:false },
+  "pamgolding.co.za": { collect:false },
+  "privateproperty.co.za": { collect:false },
+  "property.co.ls": { collect:false },
+  "property24.com": { collect:false },
+  "propertyfinder.ae": { collect:false },
+  "realtor.com": { collect:false },
+  "remax.co.za": { collect:false },
+  "rightmove.co.uk": { collect:false },
+  "wropo.com": { collect:false },
+  "zillow.com": { collect:false },
+  "zoopla.co.uk": { collect:false }
+};
+function adAllowed(x){
+  let host=""; try{ host=new URL(x.url).hostname.replace(/^www\./,""); }catch(e){}
+  const byHost = Object.entries(SOURCES).find(([k]) => host && (host===k || host.endsWith("."+k)));
+  const rule = SOURCES[x.source] || (byHost && byHost[1]);
+  if(rule) return rule.collect===true;
+  return x.permitted===true;     // unknown source: only if the collector confirmed permission
+}
+
+let EXT = EXTERNAL.filter(adAllowed); EXT.forEach(annotate);
+const xs = {scope:"local", deal:"Any", show:"all", view:(store.get("landcols_view","list")), shown:12};
 function segWire(sel, key){ $$(sel+" button").forEach(b => b.onclick = () => { $$(sel+" button").forEach(t=>t.setAttribute("aria-pressed",t===b)); xs[key]=b.dataset[key]; if(key==="scope"){ M.cont=M.country=M.admin=M.town=null; } xs.shown=10; renderExt(); }); }
-segWire("#scope","scope"); segWire("#deal","deal");
+segWire("#scope","scope"); segWire("#deal","deal"); segWire("#show","show");
+$$("#viewSeg button").forEach(b => b.onclick = () => { xs.view=b.dataset.view; store.set("landcols_view", xs.view); renderExt(); });
+$("#filtToggle").onclick = () => { const open=$("#filtToggle").getAttribute("aria-expanded")!=="true"; $("#filtToggle").setAttribute("aria-expanded", open); $("#filtBody").hidden=!open; };
+if(window.innerWidth < 760){ $("#filtToggle").setAttribute("aria-expanded","false"); $("#filtBody").hidden=true; }
 ["#x-q","#x-loc","#x-use","#x-cond","#x-smin","#x-smax","#x-sunit","#x-pmin","#x-pmax","#x-cur","#x-sort"].forEach(id => $(id).addEventListener("input", () => { xs.shown=10; renderExt(); }));
-$("#x-reset").onclick = () => { ["#x-q","#x-loc","#x-smin","#x-smax","#x-pmin","#x-pmax"].forEach(id=>$(id).value=""); ["#x-use","#x-cond"].forEach(id=>$(id).value="Any"); $("#x-sunit").value="1"; $("#x-sort").value="new"; M.cont=M.country=M.admin=M.town=null; $$("#deal button")[0].click(); };
-$("#x-more").onclick = () => { xs.shown += 10; renderExt(); };
-function fillLocations(){ $("#locList").innerHTML = [...new Set(EXT.flatMap(x=>[String(x.loc).split(",").pop().trim(), x.country]))].sort().map(l=>`<option value="${esc(l)}">`).join(""); }
+$("#x-reset").onclick = () => { $$("#show button")[0].click(); ["#x-q","#x-loc","#x-smin","#x-smax","#x-pmin","#x-pmax"].forEach(id=>$(id).value=""); ["#x-use","#x-cond"].forEach(id=>$(id).value="Any"); $("#x-sunit").value="1"; $("#x-sort").value="new"; M.cont=M.country=M.admin=M.town=null; $$("#deal button")[0].click(); };
+$("#x-more").onclick = () => { xs.shown += 12; renderExt(); };
+function fillLocations(){ $("#locList").innerHTML = [...new Set(EXT.concat(SITES).flatMap(x=>[String(x.loc).split(",").pop().trim(), x.country]))].sort().map(l=>`<option value="${esc(l)}">`).join(""); }
 function passes(x, o={}){
   const q=$("#x-q").value.trim().toLowerCase(), loc=$("#x-loc").value.trim().toLowerCase(), use=$("#x-use").value, cond=$("#x-cond").value;
   const su=+$("#x-sunit").value, smin=+$("#x-smin").value*su||0, smax=+$("#x-smax").value*su||Infinity;
-  const cur=$("#x-cur").value, pmin=+$("#x-pmin").value||0, pmax=+$("#x-pmax").value||Infinity, cv=conv(x.price, x.cur, cur);
+  const cur=$("#x-cur").value, pmin=+$("#x-pmin").value||0, pmax=+$("#x-pmax").value||Infinity, cv=x.price!=null?conv(x.price, x.cur, cur):null;
   if(o.scope!==false && !mapActive() && xs.scope!=="world" && x.region==="WORLD") return false;
+  if(x.kind==="site"){
+    if(o.loc!==false && loc && !(x.loc+" "+x.country).toLowerCase().includes(loc)) return false;
+    if(q && !q.split(/\s+/).every(w => (x.title+" "+x.loc+" "+x.country+" "+x.desc).toLowerCase().includes(w))) return false;
+    if(o.map!==false){ if(M.cont && x._cont!==M.cont) return false; if(M.country && x._country!==M.country) return false;
+      if(M.admin && x._adm!==M.admin) return false; if(M.town && x._town!==M.town) return false; }
+    return true;
+  }
   if(xs.deal!=="Any" && x.deal!==xs.deal) return false;
   if(use!=="Any" && x.use!==use) return false;
   if(cond!=="Any" && x.cond!==cond) return false;
-  if(!(x.size>=smin && x.size<=smax)) return false;
-  if(!(cv>=pmin && cv<=pmax)) return false;
+  if((smin>0||smax<Infinity) && !(x.size>=smin && x.size<=smax)) return false;
+  if((pmin>0||pmax<Infinity) && !(cv>=pmin && cv<=pmax)) return false;
   if(o.loc!==false && loc && !(x.loc+" "+x.country).toLowerCase().includes(loc)) return false;
   if(q && !q.split(/\s+/).every(w => (x.title+" "+x.loc+" "+x.country+" "+x.use+" "+x.cond+" "+x.desc).toLowerCase().includes(w))) return false;
   if(o.map!==false){
@@ -1539,39 +1726,78 @@ function passes(x, o={}){
 }
 function filtered(){
   const cur=$("#x-cur").value;
-  const r = EXT.filter(x => passes(x)).map(x => ({...x, conv: conv(x.price, x.cur, cur)}));
-  const s=$("#x-sort").value; r.sort((a,b)=> s==="pa"?a.conv-b.conv : s==="pd"?b.conv-a.conv : s==="sz"?b.size-a.size : a.days-b.days); return r;
+  const ads = xs.show==="sites" ? [] : EXT.filter(x => passes(x)).map(x => ({...x, conv: x.price!=null ? conv(x.price, x.cur, cur) : null}));
+  const s=$("#x-sort").value; ads.sort((a,b)=> s==="pa"?(a.conv??Infinity)-(b.conv??Infinity) : s==="pd"?(b.conv??-1)-(a.conv??-1) : s==="sz"?(b.size||0)-(a.size||0) : (a.days||0)-(b.days||0));
+  const sites = xs.show==="ads" ? [] : SITES.filter(x => passes(x));
+  return ads.concat(sites);
+}
+function siteHost(x){ return x.source; }
+const priceTxt = (x, cur) => x.price==null ? "POA" : money(x.conv ?? conv(x.price,x.cur,cur), cur);
+const sizeTxt = x => x.size ? area(x.size) : "size not stated";
+const agoTxt = x => x.days==null ? "" : (x.days===0 ? "today" : x.days===1 ? "1 day ago" : x.days+" days ago");
+const tileImg = x => (x.img && /^https?:\/\//.test(x.img)) ? x.img : ph(hash(x.id)+5, /Residential|Hospitality/.test(x.use) && x.cond!=="Vacant land" ? "house" : (/Commercial|Industrial|Institutional|Healthcare/.test(x.use) ? "block" : "land"));
+function lineHTML(x, cur){
+  if(x.kind==="site") return `<a class="line" href="${esc(x.url)}" target="_blank" rel="noopener noreferrer">
+    <div style="min-width:0"><div class="t">${esc(x.title)}</div><div class="d">${flagHTML(x)}<span>Property site · ${esc(x.loc)} · ${esc(x.desc)}</span></div></div>
+    <div class="p visit">Visit site ↗</div><div class="s">${esc(siteHost(x))}<br>Link only</div><span class="chev" aria-hidden="true">›</span></a>`;
+  return `<button class="line" data-ext="${esc(x.id)}">
+    <div style="min-width:0"><div class="t">${esc(x.title)}</div><div class="d">${flagHTML(x)}<span>${esc(x.loc)}, ${esc(x.country)} · ${esc(x.use)} · ${sizeTxt(x)} · ${esc(x.cond)} · ${x.deal==="Rent"?"To rent":"For sale"}</span></div></div>
+    <div class="p">${priceTxt(x,cur)}${x.per&&x.price!=null?` <small>per ${esc(x.per)}</small>`:""}${x.price!=null&&x.cur!==cur?`<small>${money(x.price,x.cur)}</small>`:""}</div>
+    <div class="s">${esc(x.source)}<br>${agoTxt(x)}</div><span class="chev" aria-hidden="true">›</span></button>`;
+}
+function tileHTML(x, cur){
+  if(x.kind==="site") return `<a class="tile" href="${esc(x.url)}" target="_blank" rel="noopener noreferrer">
+    <div class="ti-img ti-site">${esc(x.title.split(" — ")[0])}<span class="tag muted">Property site</span></div>
+    <div class="ti-b"><div class="t">${esc(x.title)}</div><div class="d">${flagHTML(x)}<span>${esc(x.loc)}</span></div><div>${esc(x.desc)}</div>
+    <div class="pr" style="font-size:14px">Visit site ↗</div><div class="src">${esc(siteHost(x))} · link only</div></div></a>`;
+  return `<button class="tile" data-ext="${esc(x.id)}">
+    <div class="ti-img"><img src="${esc(tileImg(x))}" alt="" loading="lazy"><span class="tag">${x.deal==="Rent"?"To rent":"For sale"}</span></div>
+    <div class="ti-b"><div class="t">${esc(x.title)}</div><div class="d">${flagHTML(x)}<span>${esc(x.loc)}, ${esc(x.country)}</span></div>
+    <div>${esc(x.use)} · ${sizeTxt(x)} · ${esc(x.cond)}</div>
+    <div class="pr">${priceTxt(x,cur)}${x.per&&x.price!=null?` <span class="note">/ ${esc(x.per)}</span>`:""}</div>
+    <div class="src">${esc(x.source)}${agoTxt(x)?" · "+agoTxt(x):""}</div></div></button>`;
 }
 function renderExt(){
-  const r=filtered(), cur=$("#x-cur").value;
-  const where = mapActive() ? [M.town, M.admin, M.country, M.cont].find(Boolean) : (xs.scope==="world"?"worldwide":"Lesotho and South African border towns");
-  $("#x-count").textContent = `${r.length} listing${r.length===1?"":"s"} · ${where}`;
-  $("#x-lines").innerHTML = r.length ? r.slice(0,xs.shown).map(x => `<button class="line" data-ext="${esc(x.id)}">
-    <div style="min-width:0"><div class="t">${esc(x.title)}</div><div class="d">${flagHTML(x)}<span>${esc(x.loc)}, ${esc(x.country)} · ${esc(x.use)} · ${area(x.size)} · ${esc(x.cond)} · ${x.deal==="Rent"?"To rent":"For sale"}</span></div></div>
-    <div class="p">${money(x.conv,cur)}${x.per?` <small>per ${esc(x.per)}</small>`:""}${x.cur!==cur?`<small>${money(x.price,x.cur)}</small>`:""}</div>
-    <div class="s">${esc(x.source)}<br>${x.days===1?"1 day":x.days+" days"} ago</div><span class="chev" aria-hidden="true">›</span></button>`).join("")
-    : `<div class="empty">No listings match. Try another area on the map, widen the search to <b>Worldwide</b>, or clear filters.</div>`;
+  const r=filtered(), cur=$("#x-cur").value, nAds=r.filter(x=>x.kind!=="site").length, nSites=r.length-nAds;
+  const where = mapActive() ? [M.town, M.admin, M.country, M.cont].find(Boolean) : (xs.scope==="world"?"worldwide":"Lesotho and SA border towns");
+  const parts = []; if(xs.show!=="sites") parts.push(`${nAds} collected ad${nAds===1?"":"s"}`); if(xs.show!=="ads") parts.push(`${nSites} property site${nSites===1?"":"s"}`);
+  $("#x-count").textContent = `${parts.join(" + ")} · ${where}`;
+  $$("#viewSeg button").forEach(b=>b.setAttribute("aria-pressed", b.dataset.view===xs.view));
+  const box=$("#x-lines"); box.classList.toggle("tiles", xs.view==="tiles");
+  box.innerHTML = r.length ? r.slice(0,xs.shown).map(x => xs.view==="tiles" ? tileHTML(x,cur) : lineHTML(x,cur)).join("")
+    : (xs.show==="ads" && !EXT.length ? `<div class="empty">No collected ads yet. The collector gathers new ads twice a day; meanwhile see <b>Property sites</b>.</div>`
+      : `<div class="empty">Nothing matches. Try another area on the map, widen the search to <b>Worldwide</b>, or clear filters.</div>`);
   $("#x-more").hidden = r.length <= xs.shown;
+  const active = [xs.show!=="all", xs.deal!=="Any", $("#x-loc").value, $("#x-use").value!=="Any", $("#x-cond").value!=="Any", $("#x-smin").value||$("#x-smax").value, $("#x-pmin").value||$("#x-pmax").value].filter(Boolean).length;
+  $("#filtCount").textContent = active ? `· ${active} active` : "";
   renderMaps();
 }
 $("#x-lines").addEventListener("click", e => { const b=e.target.closest("[data-ext]"); if(b) openExternal(b.dataset.ext); });
 function openExternal(id){
-  const x=EXT.find(e=>e.id===id); if(!x) return; const cur=$("#x-cur").value, c=conv(x.price,x.cur,cur);
+  const x=EXT.find(e=>e.id===id); if(!x) return; const cur=$("#x-cur").value, c=x.price!=null?conv(x.price,x.cur,cur):null;
   const safeUrl = /^https?:\/\//i.test(x.url) ? x.url : "#";
   openModal(`<div class="ext-body">
     <div style="display:flex;gap:6px;flex-wrap:wrap"><span class="tag">${esc(x.use)}</span><span class="tag muted">${x.deal==="Rent"?"To rent":"For sale"}</span><span class="tag muted">External listing</span></div>
     <h2 style="padding-right:36px">${esc(x.title)}</h2>
-    <div class="dlg-info" style="padding:0"><div class="price">${money(x.price,x.cur)}${x.per?` <span class="note">per ${esc(x.per)}</span>`:""}</div>${x.cur!==cur?`<div class="note">≈ ${money(c,cur)} at indicative rates</div>`:""}</div>
-    <dl class="kv"><dt>Location</dt><dd>${esc(x.loc)}, ${esc(x.country)}</dd><dt>Land use</dt><dd>${esc(x.use)}</dd><dt>Size</dt><dd>${area(x.size)}</dd><dt>Condition</dt><dd>${esc(x.cond)}</dd>
-      <dt>Listed</dt><dd>${x.days===1?"1 day":x.days+" days"} ago on ${esc(x.source)}</dd><dt>Ad URL</dt><dd style="word-break:break-all">${esc(x.url)}</dd></dl>
+    <div class="dlg-info" style="padding:0"><div class="price">${x.price==null?"Price on application":money(x.price,x.cur)}${x.per&&x.price!=null?` <span class="note">per ${esc(x.per)}</span>`:""}</div>${x.price!=null&&x.cur!==cur?`<div class="note">≈ ${money(c,cur)} at indicative rates</div>`:""}</div>
+    <dl class="kv"><dt>Location</dt><dd>${esc(x.loc)}, ${esc(x.country)}</dd><dt>Land use</dt><dd>${esc(x.use)}</dd><dt>Size</dt><dd>${sizeTxt(x)}</dd><dt>Condition</dt><dd>${esc(x.cond)}</dd>
+      <dt>Listed</dt><dd>${x.days==null?"":(x.days===0?"First seen today":"First seen "+agoTxt(x))} on ${esc(x.source)}</dd><dt>Ad URL</dt><dd style="word-break:break-all">${esc(x.url)}</dd></dl>
     <p class="desc">${esc(x.desc)}</p>
     <div class="warn">${VERIFY_TEXT}</div>
     <div><a class="btn solid" href="${esc(safeUrl)}" target="_blank" rel="noopener noreferrer nofollow">Visit original ad ↗</a></div>
-    <p class="disclaimer">This ad was gathered from another website. land.co.ls does not own, verify or guarantee it — confirm details, title and ownership directly with the advertiser before paying anything.</p></div>`, "narrow");
+    <p class="disclaimer">This ad was collected from another website. Collected ads may have expired or changed since they were gathered, so first establish with the advertiser that the ad is still valid. land.co.ls does not own, verify or guarantee it — confirm details, title and ownership directly with the advertiser before paying anything.</p></div>`, "narrow");
 }
 async function loadFeed(){
   if(!CONFIG.externalFeedUrl) return;
-  try{ const r=await fetch(CONFIG.externalFeedUrl); if(r.ok){ const d=await r.json(); if(Array.isArray(d)&&d.length){ EXT=d; EXT.forEach(annotate); fillLocations(); renderExt(); $("#sampleFlag").hidden=true; } } }catch(e){}
+  try{
+    const r = await fetch(CONFIG.externalFeedUrl, {cache:"no-store"}); if(!r.ok) return;
+    const d = await r.json();
+    const ads = Array.isArray(d) ? d : (d.ads || []);
+    EXT = ads.filter(adAllowed).map(x => ({...x, deal: x.deal==="Rent"?"Rent":"Sale", cond: x.cond || "Not stated"})); EXT.forEach(annotate);
+    if(!Array.isArray(d) && Array.isArray(d.sites)){ SITES = d.sites.map(x => ({...x, kind:"site"})); SITES.forEach(annotate); }
+    $("#sampleFlag").textContent = d.generated ? `Updated ${new Date(d.generated).toLocaleString("en-ZA",{day:"numeric",month:"short",hour:"2-digit",minute:"2-digit"})}` : "Collected ads coming soon";
+    fillLocations(); renderExt();
+  }catch(e){ /* no feed reachable (e.g. opened from a computer): keep the sample data */ }
 }
 
 /* ============================================================
@@ -1582,6 +1808,7 @@ function showView(v){
   $("#v-internal").hidden = v!=="internal"; $("#v-external").hidden = v!=="external"; $("#v-admin").hidden = v!=="admin";
   $$("[data-main]").forEach(t => t.setAttribute("aria-selected", t.dataset.main===v));
   if(v==="admin") renderAdmin();
+  if(v==="internal") requestAnimationFrame(() => applyZoom($("#plan")));
 }
 function goTo(tab){
   tab = String(tab||"").toLowerCase().replace(/[^a-z]/g,"");
@@ -1597,6 +1824,8 @@ $$("[data-main]").forEach(b => b.onclick = () => b.dataset.main==="internal" ? g
 $$("[data-int]").forEach(b => b.onclick = () => goTo(b.dataset.int));
 document.addEventListener("click", e => { const g=e.target.closest("[data-go]"); if(g) goTo(g.dataset.go); });
 window.addEventListener("message", e => { if(e.data && typeof e.data.landTab==="string") goTo(e.data.landTab); });
+function inFrame(){ try{ return window.self!==window.top; }catch(e){ return true; } }
+if(CONFIG.showTitle===false || (CONFIG.showTitle!==true && inFrame())) document.querySelector(".wg-head .brand").hidden = true;
 function startTab(){ let t=CONFIG.startTab; try{ t = new URLSearchParams(location.search).get("tab") || location.hash.replace("#","") || t; }catch(e){} goTo(t); }
 
 /* ============================================================
@@ -1624,8 +1853,11 @@ function renderFilm(){
   track.style.setProperty("--dur", Math.max(40, set.length*7) + "s");
   film.hidden = false;
 }
+document.addEventListener("pointerdown", e => { if(!e.target.closest("#film")){ $$("#filmTrack .frame.tap").forEach(n=>n.classList.remove("tap")); $("#film").classList.remove("paused"); } });
 $("#filmTrack").addEventListener("click", e => {
-  const f=e.target.closest("[data-film]"); if(!f) return; const it=FILM[+f.dataset.film];
+  const f=e.target.closest("[data-film]"); if(!f) return;
+  if(lastPtr!=="mouse" && !f.classList.contains("tap")){ $$("#filmTrack .frame.tap").forEach(n=>n.classList.remove("tap")); f.classList.add("tap"); $("#film").classList.add("paused"); return; }
+  const it=FILM[+f.dataset.film];
   if(it.kind==="listing"){ const l=S.listings.find(x=>x.id===it.id); if(!l) return; goTo(l.deal==="rent"?"rent":"buy"); openListing(l.id); }
   else if(it.kind==="plot"){ goTo("buy"); selectPlot(it.id); $("#plotPanel").scrollIntoView({behavior:"smooth",block:"nearest"}); }
   else { goTo("buy"); $("#plan").scrollIntoView({behavior:"smooth",block:"start"}); }
