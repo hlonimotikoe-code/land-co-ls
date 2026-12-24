@@ -134,11 +134,11 @@
    "id": "myproperty",
    "name": "MyProperty SA",
    "domain": "myproperty.co.za",
-   "mode": "collect",
+   "mode": "link",
    "parser": "myproperty_za",
    "rules": {
     "robots_txt": "Allows listing pages (re-checked every run).",
-    "terms": "No terms of use published; privacy policy says nothing on automated access.",
+    "terms": "Its robots.txt check refused the collector on 24 Dec 2026, so it is shown as a link only.",
     "terms_checked": "2026-12-24"
    },
    "country": "South Africa",
@@ -174,7 +174,17 @@
    ],
    "max_list_pages": 3,
    "page_param": "page",
-   "detail_link_pattern": "/(?:en-za/)?(?:for-sale|to-rent)/[a-z0-9-]+/[a-z0-9-]+/[a-z0-9-]+/[^\\\"'#?\\s]*?/\\d{5,}"
+   "detail_link_pattern": "/(?:en-za/)?(?:for-sale|to-rent)/[a-z0-9-]+/[a-z0-9-]+/[a-z0-9-]+/[^\\\"'#?\\s]*?/\\d{5,}",
+   "link": {
+    "title": "MyProperty SA — Ladybrand",
+    "url": "https://www.myproperty.co.za/properties/free-state/ladybrand/for-sale",
+    "loc": "Ladybrand",
+    "desc": "Property for sale in Ladybrand.",
+    "country": "South Africa",
+    "region": "BORDER",
+    "lat": -29.195,
+    "lng": 27.459
+   }
   },
   {
    "id": "myproperty_ls",
@@ -584,6 +594,27 @@
     "desc": "Portuguese property (English site).",
     "country": "Portugal",
     "region": "WORLD"
+   }
+  },
+  {
+   "id": "myproperty_fick",
+   "name": "MyProperty SA — Ficksburg",
+   "domain": "myproperty.co.za",
+   "mode": "link",
+   "rules": {
+    "robots_txt": "Allows listing pages (re-checked every run).",
+    "terms": "Its robots.txt check refused the collector on 24 Dec 2026, so it is shown as a link only.",
+    "terms_checked": "2026-12-24"
+   },
+   "link": {
+    "title": "MyProperty SA — Ficksburg",
+    "url": "https://www.myproperty.co.za/en-za/for-sale/free-state/ficksburg",
+    "loc": "Ficksburg",
+    "desc": "Property for sale in Ficksburg.",
+    "country": "South Africa",
+    "region": "BORDER",
+    "lat": -28.875,
+    "lng": 27.876
    }
   }
  ]

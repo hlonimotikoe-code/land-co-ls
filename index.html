@@ -1621,6 +1621,7 @@ let _mapRz; window.addEventListener("resize", () => { clearTimeout(_mapRz); _map
 
 /* property sites shown as links (no ad content is copied from them) */
 let SITES = [
+  {"title": "MyProperty SA — Ladybrand", "url": "https://www.myproperty.co.za/properties/free-state/ladybrand/for-sale", "loc": "Ladybrand", "desc": "Property for sale in Ladybrand.", "country": "South Africa", "region": "BORDER", "lat": -29.195, "lng": 27.459, "id": "site-myproperty"},
   {"title": "MyProperty Lesotho", "url": "http://www.myproperty.co.ls/status/for-sale/", "loc": "Lesotho", "desc": "Houses, sites and commercial property in Lesotho.", "country": "Lesotho", "region": "LS", "id": "site-myproperty_ls"},
   {"title": "Property LS", "url": "https://www.property.co.ls/", "loc": "Lesotho", "desc": "Houses, apartments and land in Lesotho.", "country": "Lesotho", "region": "LS", "id": "site-property_ls"},
   {"title": "Wropo Lesotho", "url": "https://ls.wropo.com/category/real-estate", "loc": "Lesotho", "desc": "Classified ads, real estate section.", "country": "Lesotho", "region": "LS", "id": "site-wropo"},
@@ -1642,7 +1643,8 @@ let SITES = [
   {"title": "Realtor.com", "url": "https://www.realtor.com/", "loc": "United States", "desc": "US homes for sale.", "country": "United States of America", "region": "WORLD", "id": "site-realtor"},
   {"title": "Domain", "url": "https://www.domain.com.au/sale/", "loc": "Australia", "desc": "Australian property for sale.", "country": "Australia", "region": "WORLD", "id": "site-domain"},
   {"title": "Idealista Spain", "url": "https://www.idealista.com/en/", "loc": "Spain", "desc": "Spanish property (English site).", "country": "Spain", "region": "WORLD", "id": "site-idealista_es"},
-  {"title": "Idealista Portugal", "url": "https://www.idealista.pt/en/", "loc": "Portugal", "desc": "Portuguese property (English site).", "country": "Portugal", "region": "WORLD", "id": "site-idealista_pt"}
+  {"title": "Idealista Portugal", "url": "https://www.idealista.pt/en/", "loc": "Portugal", "desc": "Portuguese property (English site).", "country": "Portugal", "region": "WORLD", "id": "site-idealista_pt"},
+  {"title": "MyProperty SA — Ficksburg", "url": "https://www.myproperty.co.za/en-za/for-sale/free-state/ficksburg", "loc": "Ficksburg", "desc": "Property for sale in Ficksburg.", "country": "South Africa", "region": "BORDER", "lat": -28.875, "lng": 27.876, "id": "site-myproperty_fick"}
 ].map(x => ({...x, kind:"site", source: new URL(x.url).hostname.replace(/^www\./,"")}));
 SITES.forEach(annotate);
 
@@ -1656,7 +1658,6 @@ const SOURCES = {   // kept in step with collector/sources.json (checked 24 Dec 
   "sotholandproperties.co.ls": { collect:true },
   "creativeproperties.co.ls": { collect:true },
   "lesothohousing.org.ls": { collect:true },
-  "myproperty.co.za": { collect:true },
   "agentiz.com": { collect:false },
   "bayut.com": { collect:false },
   "domain.com.au": { collect:false },
@@ -1665,6 +1666,7 @@ const SOURCES = {   // kept in step with collector/sources.json (checked 24 Dec 
   "idealista.com": { collect:false },
   "idealista.pt": { collect:false },
   "myproperty.co.ls": { collect:false },
+  "myproperty.co.za": { collect:false },
   "onthemarket.com": { collect:false },
   "pamgolding.co.za": { collect:false },
   "privateproperty.co.za": { collect:false },

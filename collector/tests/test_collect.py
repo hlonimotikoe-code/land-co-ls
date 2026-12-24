@@ -13,7 +13,7 @@ LISTS = {
  "propmarket.co.ls/?c=property&t=sale": '<a href="/properties/SkyxV2_9I9fUz2QhHYH-P">Tsimo</a><a href="/?c=agencies">Agencies</a>',
  "landmarkproperties.estate/listings": '<a href="/listings/double-storey">House</a><a href="/listings/flat-to-let-maseru">Flat</a><a href="/listings">All</a>',
  "sotholandproperties.co.ls/properties_sale": '<a href="property-details?id=89fded66c98b">Ground Floor</a>',
- "creativeproperties.co.ls/property_action_category/for-sale/": '<a href="https://creativeproperties.co.ls/properties/new-housing-development-now-selling_under-construction/">New</a>',
+ "creativeproperties.co.ls/property_action_category/for-sale/": '<a href="https://creativeproperties.co.ls/properties/new-housing-development-now-selling_under-construction/">New</a><a href="https://creativeproperties.co.ls/properties/7275/">7275</a><a href="https://creativeproperties.co.ls/properties/rental-home_ha-thetsane/">Rental</a>',
  "lesothohousing.org.ls/": '<a href="https://lesothohousing.org.ls/property/manobo/">Manobo</a><a href="https://lesothohousing.org.ls/property/police-post-qs-nek/">Police Post</a>',
 }
 DETAILS = {
@@ -25,6 +25,8 @@ DETAILS = {
  "flat-to-let-maseru": page("Flat to let", "To Let Flat Maseru West M 4 500 per month 2 bedrooms"),
  "89fded66c98b": page("Ground Floor", "LSL 1,300,000.00 Sale Three bedrooms in the serene Ha Pena-Pena neighborhood. House 188 square meters, site 566 square meters."),
  "new-housing-development-now-selling_under-construction": page("New Housing Development Now Selling_Under Construction", "M 1,700,000 Per House Maseru 3 2"),
+ "7275": page("Beautiful, Highly Finished House for Sale_Serious Potential Buyers ONLY", ", Maseru. Up-Market Property For Sale. City: Maseru Area: Lower Thetsane Country: Lesotho Bedrooms: 4 Similar Listings Rental Home_Lower Thetsane M 8 000 per month Office to let Maseru West M 15 000"),
+ "rental-home_ha-thetsane": page("Rental Home_Ha Thetsane", "City: Maseru Area: Ha Thetsane M 8 000 Bedrooms: 2 Similar Listings House for Sale M 2 000 000"),
  "manobo": page("Manobo", "Now Selling Sites Manobo, Maseru district residential sites"),
  "police-post-qs-nek": page("Police Post Qs Nek", "Sold Houses"),
 }
@@ -52,9 +54,9 @@ def test_run(tmp=None):
         a = ads[k]
         for f, v in want.items(): assert a[f] == v, (k, f, a[f], v)
         return a
-    chk("2428015", price=15000000, use="Agricultural", size=483, deal="Sale", cur="ZAR")
-    chk("2400001", price=None, cond="Vacant land", size=1250)
-    chk("2500002", deal="Rent", price=9500, per="month", town="Ficksburg")
+    assert not any(a["source"] == "myproperty.co.za" for a in feed["ads"]), "MyProperty SA is link-only now"
+    chk("7275", price=None, deal="Sale", loc="Thetsane, Maseru")
+    chk("rental-home_ha-thetsane", price=8000, deal="Rent", per="month")
     chk("SkyxV2_9I9fUz2QhHYH-P", price=300000, cur="LSL", use="Agricultural", town="Roma", size=21448, deal="Sale")
     chk("double-storey", price=6100000, cur="ZAR", town="Maseru", deal="Sale", size=None, loc="Thetsane, Maseru")
     chk("flat-to-let-maseru", deal="Rent", price=4500, per="month", cur="LSL")
@@ -65,7 +67,7 @@ def test_run(tmp=None):
     assert all(a["lat"] and a["permitted"] for a in feed["ads"])
     assert not any("views" in a["desc"] or "Spacious" in a["desc"] for a in feed["ads"]), "descriptions must not be copied"
     srcs = {s["source"] for s in feed["sites"]}
-    assert {"property24.com", "wropo.com", "agentiz.com", "myproperty.co.ls", "zillow.com"} <= srcs and "propmarket.co.ls" not in srcs
+    assert {"property24.com", "wropo.com", "agentiz.com", "myproperty.co.ls", "zillow.com", "myproperty.co.za"} <= srcs and "propmarket.co.ls" not in srcs
     print(len(feed["ads"]), "ads;", len(feed["sites"]), "site links"); print("\n".join(feed["report"][:7]))
     for a in feed["ads"]: print(" -", a["title"], "|", a["price"], a["cur"], "|", a["size"], "|", a["source"])
 

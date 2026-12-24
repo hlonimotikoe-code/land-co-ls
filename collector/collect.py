@@ -96,7 +96,8 @@ class Fetcher:
 
     def get(self, url: str) -> str | None:
         if not self.allowed(url):
-            log("  robots.txt disallows:", url)
+            host = urlparse(url).scheme + "://" + urlparse(url).netloc
+            log("  robots.txt could not be read:" if self.robots.get(host) is None else "  robots.txt disallows:", url)
             return None
         wait = self.delay - (time.time() - self.last)
         if wait > 0:
@@ -270,15 +271,22 @@ def parse_generic(html: str, url: str, list_deal: str | None) -> dict | None:
     for t in soup(["script", "style", "nav", "footer", "header", "noscript"]):
         t.decompose()
     h1 = soup.find("h1")
-    heading = " ".join((h1.get_text(" ") if h1 else (soup.title.string if soup.title else "")).split())
-    body = " ".join(soup.get_text(" ").split())
+    heading = " ".join((h1.get_text(" ") if h1 else (soup.title.string if soup.title else "")).replace("_", " ").split())
+    body = " ".join(soup.get_text(" ").replace("_", " ").split())
     i = body.find(heading) if heading else -1
     window = body[i:i + 1800] if i >= 0 else body[:2500]
+    # stop before other properties shown under the ad (similar / related / latest listings)
+    cut = re.search(r"\b(similar (?:listings|properties)|related (?:listings|properties)|other properties|you may also like|"
+                    r"featured (?:listings|properties)|recent (?:listings|properties)|latest (?:listings|properties)|more properties)\b", window, re.I)
+    if cut and cut.start() > len(heading):
+        window = window[:cut.start()]
     low = (heading + " " + window).lower()
 
     if re.search(r"\bsold\b", low) and not re.search(r"now selling|for sale", low):
         return None                                   # already sold
-    deal = list_deal or ("Rent" if re.search(r"\bto (?:let|rent)\b|for rent|rental|per month|/month|p/m\b", low) else "Sale")
+    rent_cue = re.search(r"\bto (?:let|rent)\b|for rent|\brental\b|per month|/month|p/m\b|monthly", low)
+    sale_cue = re.search(r"\bfor sale\b|now selling", heading.lower())
+    deal = "Rent" if (rent_cue and not sale_cue) else ("Sale" if sale_cue else (list_deal or "Sale"))
     kind, use, cond = "Property", "Residential", "Not stated"
     hit = next(((k, u, c) for w, k, u, c in KIND_WORDS if re.search(r"\b" + re.escape(w) + r"s?\b", heading.lower())), None)
     if not hit:   # otherwise the type word that comes first in the ad's text
@@ -306,8 +314,13 @@ def parse_generic(html: str, url: str, list_deal: str | None) -> dict | None:
             break
 
     place, town = None, None
-    for name, t in LS_PLACES:
-        if re.search(r"\b" + re.escape(name) + r"\b", low):
+    # labelled fields first (Area:, Suburb:, Location:, City:), then the heading, then the earliest place in the ad text
+    labelled = " ".join(m.group(1) for m in re.finditer(r"\b(?:area|suburb|location|neighbourhood|neighborhood|address|city|town|district)\s*:\s*([^:]{2,40}?)(?=\s+[A-Z][a-z]+\s*:|$)", window))
+    for scope in (labelled.lower(), heading.lower(), low):
+        hits = [(m.start(), -len(name), name, t) for name, t in LS_PLACES for m in [re.search(r"\b" + re.escape(name) + r"\b", scope)] if m]
+        specific = [h for h in hits if h[2] not in ("maseru",)] or hits
+        if specific:
+            _, _, name, t = min(specific)
             place, town = " ".join("-".join(x.capitalize() for x in w.split("-")) for w in name.replace("'", "").split()), t
             break
     if not town:
