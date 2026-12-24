@@ -155,3 +155,18 @@ $$;
 grant execute on function private.is_admin() to anon, authenticated;
 -- (each policy above was re-created with private.is_admin() in place of public.is_admin())
 drop function if exists public.is_admin();
+
+-- ============================================================
+-- 9. Table privileges for the web roles (applied 2026-12-24)
+--    Newer Supabase projects don't grant these automatically;
+--    without them every request returns 401. Row-level security
+--    above still decides which rows each person can see or change.
+-- ============================================================
+revoke truncate, trigger, references on public.listings, public.plots, public.settings, public.enquiries, public.profiles from anon, authenticated;
+grant select on public.listings, public.plots, public.settings, public.profiles to anon;
+grant insert on public.enquiries to anon;
+grant select, insert, update, delete on public.listings to authenticated;
+grant select, insert, update, delete on public.plots, public.settings to authenticated;
+grant select, insert, update on public.enquiries to authenticated;
+grant select on public.profiles to authenticated;
+grant usage, select on all sequences in schema public to anon, authenticated;
