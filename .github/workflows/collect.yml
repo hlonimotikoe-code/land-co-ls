@@ -3,7 +3,12 @@ name: Collect property ads
 on:
   schedule:
     - cron: "17 4,16 * * *"     # 06:17 and 18:17 South African time
-  workflow_dispatch: {}          # lets you run it by hand from the Actions tab
+  workflow_dispatch:             # lets you run it by hand from the Actions tab
+    inputs:
+      only:
+        description: "Test only these source ids (comma-separated); leave empty for all"
+        required: false
+        default: ""
 
 permissions:
   contents: write                # to save feed.json in the repository
@@ -31,9 +36,13 @@ jobs:
         run: python collector/tests/test_collect.py
 
       - name: Collect ads
+        env:
+          COLLECT_ONLY: ${{ github.event.inputs.only }}
+          DRY_RUN: ${{ github.event.inputs.only != '' && '1' || '0' }}
         run: python collector/collect.py
 
       - name: Save feed.json
+        if: github.event.inputs.only == '' || github.event_name == 'schedule'
         run: |
           git config user.name "land.co.ls collector"
           git config user.email "actions@users.noreply.github.com"

@@ -12,6 +12,7 @@ Writes ../feed.json, which the widget reads.
 from __future__ import annotations
 
 import json
+import os
 import re
 import sys
 import time
@@ -379,7 +380,11 @@ def run() -> int:
     today = now.date().isoformat()
 
     ads, sites, report = [], [], []
+    only = {x.strip() for x in os.environ.get("COLLECT_ONLY", "").split(",") if x.strip()}
+    dry = os.environ.get("DRY_RUN") == "1"
     for src in cfg.get("sources", []):
+        if only and src["id"] not in only:
+            continue
         if src.get("mode") == "link":
             s = dict(src["link"]); s.update({"id": "site-" + src["id"], "source": src["domain"]})
             s.setdefault("country", ""); s.setdefault("region", "WORLD")
@@ -399,6 +404,8 @@ def run() -> int:
                     break
                 list_ok = True
                 found = list(dict.fromkeys(find_links(html, base, pattern, src["domain"])))
+                t = BeautifulSoup(html, "html.parser").title
+                log(f"  list page {n}: {len(html)} bytes, {len(found)} ad links, title: {(t.string or '').strip()[:70] if t else '-'}")
                 new = [u for u in found if u not in links]
                 if not new:
                     break
@@ -434,6 +441,8 @@ def run() -> int:
         else:
             report.append(f"{src['name']}: {got} ads collected")
 
+    if dry:
+        log("\n".join(report)); log("Dry run: feed.json not changed"); return 0
     # forget first-seen dates of ads that are gone
     live = {a["url"] for a in ads}
     state = {u: d for u, d in state.items() if u in live}
