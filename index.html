@@ -646,7 +646,7 @@ const DAY = 86400000;
 const addDays = (from, n) => new Date(Math.max(Date.now(), from ? new Date(from).getTime() : 0) + n*DAY).toISOString();
 const hash = s => { let h=7; for(const c of String(s)) h=(h*31+c.charCodeAt(0))%233280; return h; };
 const uid = () => (crypto.randomUUID ? crypto.randomUUID() : Date.now().toString(36)+Math.random().toString(36).slice(2));
-function toast(msg){ const t=$("#toast"); t.textContent=msg; t.hidden=false; clearTimeout(toast._t); toast._t=setTimeout(()=>t.hidden=true,3600); }
+function toast(msg, ms){ const t=$("#toast"); t.textContent=msg; t.hidden=false; clearTimeout(toast._t); toast._t=setTimeout(()=>t.hidden=true, ms||3600); }
 const store = {
   get(k, d){ try{ return JSON.parse(localStorage.getItem(k)) ?? d; }catch(e){ return d; } },
   set(k, v){ try{ localStorage.setItem(k, JSON.stringify(v)); return true; }catch(e){ return false; } }
@@ -845,7 +845,7 @@ const API = {
   },
   async getSetting(k, d){
     if(this.mode==="demo") return Demo.db.settings[k] ?? d;
-    const { data } = await sb.from("settings").select("value").eq("key",k).maybeSingle(); return data ? data.value : d;
+    const { data, error } = await sb.from("settings").select("value").eq("key",k).maybeSingle(); if(error) throw error; return data ? data.value : d;
   },
   async setSetting(k, v){
     if(this.mode==="demo"){ Demo.db.settings[k]=v; Demo.save(); return; }
@@ -1917,22 +1917,56 @@ $("#filmTrack").addEventListener("click", e => {
    ============================================================ */
 async function refreshPlots(){ S.plotOv = await API.getPlots(); drawPlan(); if(S.selPlot) selectPlot(S.selPlot); }
 async function refreshMine(){ S.mine = S.user ? await API.listMine(S.user) : []; renderSell(); }
-async function refreshAll(){
-  try{
-    S.user = await API.user();
-    const [listings, plots, featured, defFree, slides, withL, icons, brandOv] = await Promise.all([API.listPublic(), API.getPlots(), API.getSetting("featured_images",[]), API.getSetting("default_free_days",3),
-      API.getSetting("slideshow",[]), API.getSetting("slideshow_with_listings",true), API.getSetting("landuse_icons",{}), API.getSetting("brand_colors",{})]);
-    S.slides=slides||[]; S.slidesWithListings=withL!==false; S.luIcons=icons||{}; S.brandOverride=brandOv||{};
-    S.listings=listings; S.plotOv=plots; S.featured=featured||[]; S.defFree=+defFree||3;
-    S.mine = S.user ? await API.listMine(S.user) : [];
-  }catch(err){ console.error(err); toast("Couldn't load listings. Check the connection settings."); }
+/* Loads everything the widget shows. Each part loads on its own and is retried
+   twice, so one slow or dropped request no longer blanks the whole widget, and
+   overlapping reloads (page start + sign-in event) are merged into one. */
+let _refreshing = null, _refreshAgain = false;
+function refreshAll(){
+  if(_refreshing){ _refreshAgain = true; return _refreshing; }
+  _refreshing = (async () => { do { _refreshAgain = false; await loadAllOnce(); } while(_refreshAgain); })()
+    .finally(() => { _refreshing = null; });
+  return _refreshing;
+}
+async function withRetry(label, fn, fallback, failed){
+  for(let i = 0; i < 3; i++){
+    try{ return await fn(); }
+    catch(err){
+      console.error("land.co.ls: loading " + label + " failed (try " + (i+1) + " of 3)", err);
+      if(i < 2) await new Promise(r => setTimeout(r, 900 * (i+1)));
+    }
+  }
+  failed.push(label); return fallback;
+}
+async function loadAllOnce(){
+  const failed = [];
+  S.user = await withRetry("your account", () => API.user(), S.user || null, failed);
+  const [listings, plots, featured, defFree, slides, withL, icons, brandOv] = await Promise.all([
+    withRetry("listings", () => API.listPublic(), S.listings || [], failed),
+    withRetry("plots", () => API.getPlots(), S.plotOv || {}, failed),
+    withRetry("featured images", () => API.getSetting("featured_images", []), S.featured || [], failed),
+    withRetry("settings", () => API.getSetting("default_free_days", 3), S.defFree || 3, failed),
+    withRetry("slideshow", () => API.getSetting("slideshow", []), S.slides || [], failed),
+    withRetry("settings", () => API.getSetting("slideshow_with_listings", true), S.slidesWithListings !== false, failed),
+    withRetry("tile drawings", () => API.getSetting("landuse_icons", {}), S.luIcons || {}, failed),
+    withRetry("settings", () => API.getSetting("brand_colors", {}), S.brandOverride || {}, failed)
+  ]);
+  S.slides=slides||[]; S.slidesWithListings=withL!==false; S.luIcons=icons||{}; S.brandOverride=brandOv||{};
+  S.listings=listings||[]; S.plotOv=plots||{}; S.featured=featured||[]; S.defFree=+defFree||3;
+  S.mine = S.user ? await withRetry("your ads", () => API.listMine(S.user), S.mine || [], failed) : [];
+  if(failed.length){
+    const parts = [...new Set(failed)];
+    toast("Couldn't load " + parts.join(", ") + ". Check your internet connection, then reload the page.", 8000);
+  }
   renderAcct(); renderGrids(); renderSell(); drawPlan(); drawRenders(); renderFilm(); renderExt(); if(S.selPlot) selectPlot(S.selPlot);
   if(!$("#v-admin").hidden) renderAdmin();
 }
 (async function init(){
   fillLocations(); renderExt(); startTab();
   await API.init();
-  if(sb) sb.auth.onAuthStateChange((ev) => { if(ev==="SIGNED_IN"||ev==="SIGNED_OUT") refreshAll(); });
+  if(sb) sb.auth.onAuthStateChange((ev, session) => {
+    if(ev==="SIGNED_IN" && session && S.user && session.user.id===S.user.id) return;
+    if(ev==="SIGNED_IN"||ev==="SIGNED_OUT") setTimeout(() => refreshAll(), 0);
+  });
   await refreshAll(); loadFeed();
 })();
 </script>
