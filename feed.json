@@ -1133,6 +1133,106 @@
   "lesothohousing.org.ls": {
    "name": "Lesotho Housing (LHLDC)",
    "color": "#004274"
+  },
+  "myproperty.co.za": {
+   "name": "MyProperty SA",
+   "color": null,
+   "link": true
+  },
+  "myproperty.co.ls": {
+   "name": "MyProperty Lesotho",
+   "color": null,
+   "link": true
+  },
+  "property.co.ls": {
+   "name": "Property LS",
+   "color": null,
+   "link": true
+  },
+  "wropo.com": {
+   "name": "Wropo Lesotho",
+   "color": null,
+   "link": true
+  },
+  "agentiz.com": {
+   "name": "Agentiz Lesotho",
+   "color": null,
+   "link": true
+  },
+  "property24.com": {
+   "name": "Property24",
+   "color": "#0a71b8",
+   "link": true
+  },
+  "privateproperty.co.za": {
+   "name": "Private Property",
+   "color": "#2a5ca8",
+   "link": true
+  },
+  "pamgolding.co.za": {
+   "name": "Pam Golding",
+   "color": "#0b2d5b",
+   "link": true
+  },
+  "remax.co.za": {
+   "name": "RE/MAX",
+   "color": "#dc1c2e",
+   "link": true
+  },
+  "gumtree.co.za": {
+   "name": "Gumtree",
+   "color": "#72ef36",
+   "link": true
+  },
+  "rightmove.co.uk": {
+   "name": "Rightmove",
+   "color": "#00deb6",
+   "link": true
+  },
+  "zoopla.co.uk": {
+   "name": "Zoopla",
+   "color": "#8046f1",
+   "link": true
+  },
+  "onthemarket.com": {
+   "name": "OnTheMarket",
+   "color": "#1b8781",
+   "link": true
+  },
+  "bayut.com": {
+   "name": "Bayut",
+   "color": "#28b16d",
+   "link": true
+  },
+  "propertyfinder.ae": {
+   "name": "Property Finder",
+   "color": "#ef5e4e",
+   "link": true
+  },
+  "zillow.com": {
+   "name": "Zillow",
+   "color": "#006aff",
+   "link": true
+  },
+  "realtor.com": {
+   "name": "Realtor.com",
+   "color": "#d92228",
+   "link": true
+  },
+  "domain.com.au": {
+   "name": "Domain",
+   "color": "#0ea800",
+   "link": true
+  },
+  "idealista.com": {
+   "name": "Idealista Spain",
+   "color": "#b8d432",
+   "link": true
+  },
+  "idealista.pt": {
+   "name": "Idealista Portugal",
+   "color": "#b8d432",
+   "link": true
   }
  },
  "report": [

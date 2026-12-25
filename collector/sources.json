@@ -277,7 +277,8 @@
     "region": "BORDER",
     "lat": -29.195,
     "lng": 27.459
-   }
+   },
+   "color": "#0a71b8"
   },
   {
    "id": "p24_ficksburg",
@@ -297,7 +298,8 @@
     "region": "BORDER",
     "lat": -28.875,
     "lng": 27.876
-   }
+   },
+   "color": "#0a71b8"
   },
   {
    "id": "privateproperty",
@@ -315,7 +317,8 @@
     "desc": "All of South Africa; search by town.",
     "country": "South Africa",
     "region": "BORDER"
-   }
+   },
+   "color": "#2a5ca8"
   },
   {
    "id": "pg_efs",
@@ -335,7 +338,8 @@
     "region": "BORDER",
     "lat": -28.62,
     "lng": 28.208
-   }
+   },
+   "color": "#0b2d5b"
   },
   {
    "id": "pg_ficksburg",
@@ -355,7 +359,8 @@
     "region": "BORDER",
     "lat": -28.875,
     "lng": 27.876
-   }
+   },
+   "color": "#0b2d5b"
   },
   {
    "id": "remax",
@@ -375,7 +380,8 @@
     "region": "BORDER",
     "lat": -29.195,
     "lng": 27.459
-   }
+   },
+   "color": "#dc1c2e"
   },
   {
    "id": "gumtree",
@@ -395,7 +401,8 @@
     "region": "BORDER",
     "lat": -29.195,
     "lng": 27.459
-   }
+   },
+   "color": "#72ef36"
   },
   {
    "id": "rightmove",
@@ -413,7 +420,8 @@
     "desc": "UK property for sale.",
     "country": "United Kingdom",
     "region": "WORLD"
-   }
+   },
+   "color": "#00deb6"
   },
   {
    "id": "rightmove_os",
@@ -431,7 +439,8 @@
     "desc": "Overseas property in many countries.",
     "country": "",
     "region": "WORLD"
-   }
+   },
+   "color": "#00deb6"
   },
   {
    "id": "zoopla",
@@ -449,7 +458,8 @@
     "desc": "UK property for sale.",
     "country": "United Kingdom",
     "region": "WORLD"
-   }
+   },
+   "color": "#8046f1"
   },
   {
    "id": "onthemarket",
@@ -467,7 +477,8 @@
     "desc": "UK property for sale.",
     "country": "United Kingdom",
     "region": "WORLD"
-   }
+   },
+   "color": "#1b8781"
   },
   {
    "id": "bayut",
@@ -485,7 +496,8 @@
     "desc": "UAE property for sale.",
     "country": "United Arab Emirates",
     "region": "WORLD"
-   }
+   },
+   "color": "#28b16d"
   },
   {
    "id": "propertyfinder",
@@ -505,7 +517,8 @@
     "region": "WORLD",
     "lat": 25.2,
     "lng": 55.27
-   }
+   },
+   "color": "#ef5e4e"
   },
   {
    "id": "zillow",
@@ -523,7 +536,8 @@
     "desc": "US homes for sale.",
     "country": "United States of America",
     "region": "WORLD"
-   }
+   },
+   "color": "#006aff"
   },
   {
    "id": "realtor",
@@ -541,7 +555,8 @@
     "desc": "US homes for sale.",
     "country": "United States of America",
     "region": "WORLD"
-   }
+   },
+   "color": "#d92228"
   },
   {
    "id": "domain",
@@ -559,7 +574,8 @@
     "desc": "Australian property for sale.",
     "country": "Australia",
     "region": "WORLD"
-   }
+   },
+   "color": "#0ea800"
   },
   {
    "id": "idealista_es",
@@ -577,7 +593,8 @@
     "desc": "Spanish property (English site).",
     "country": "Spain",
     "region": "WORLD"
-   }
+   },
+   "color": "#b8d432"
   },
   {
    "id": "idealista_pt",
@@ -595,7 +612,8 @@
     "desc": "Portuguese property (English site).",
     "country": "Portugal",
     "region": "WORLD"
-   }
+   },
+   "color": "#b8d432"
   },
   {
    "id": "myproperty_fick",

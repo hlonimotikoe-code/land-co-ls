@@ -485,6 +485,9 @@ def run() -> int:
     live = {a["url"] for a in ads}
     state = {u: d for u, d in state.items() if u in live}
     srcs = {x["domain"]: {"name": x["name"], "color": brand.get(x["domain"], {}).get("color")} for x in cfg.get("sources", []) if x.get("mode") == "collect"}
+    for x in cfg.get("sources", []):  # property-site links: brand colour from sources.json (no visit to the site)
+        if x.get("mode") == "link" and x["domain"] not in srcs:
+            srcs[x["domain"]] = {"name": x["name"].split(" — ")[0], "color": x.get("color"), "link": True}
     feed = {"generated": now.isoformat(timespec="seconds"), "ads": ads, "sites": sites, "sources": srcs, "report": report}
     FEED.write_text(json.dumps(feed, ensure_ascii=False, indent=1), encoding="utf-8")
     STATE.write_text(json.dumps(state, indent=1), encoding="utf-8")

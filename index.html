@@ -248,7 +248,8 @@ textarea.input{resize:vertical;min-height:90px}
 .slide-row img{width:120px;height:74px;object-fit:cover;border-radius:3px;border:1px solid var(--hair)}
 .tile .ti-img img{width:100%;height:100%;object-fit:cover;display:block}
 .tile .ti-img .tag{position:absolute;left:8px;top:8px}
-.tile .ti-site{display:flex;align-items:center;justify-content:center;font-family:var(--fd);font-size:20px;padding:12px;text-align:center}
+.tile .ti-site{display:flex;align-items:center;justify-content:center;padding:12px}
+.tile .ti-site .site-ico{height:64%;width:auto;display:block}
 .tile .ti-b{padding:10px 12px 12px;display:flex;flex-direction:column;gap:5px;font-size:12.5px;flex:1}
 .tile .t{font-family:var(--fd);font-size:14.5px;font-weight:500}
 .tile .d{display:flex;gap:6px;align-items:center;color:var(--muted)}
@@ -698,6 +699,8 @@ const LU_DEFAULT = {
 const luKey = use => LAND_USES.find(k => k.toLowerCase() === String(use||"").toLowerCase()) || "Residential";
 const iconFor = use => (S.luIcons && S.luIcons[luKey(use)]) || LU_DEFAULT[luKey(use)];
 /* pastel of a site's brand colour (admin override first, then the colour the collector detected) */
+/* Property-site tile graphic: thin-line map pin with globe */
+const SITE_ICON = `<svg class="site-ico" xmlns="http://www.w3.org/2000/svg" viewBox="20 0 680 945" fill="none" stroke="#111" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path vector-effect="non-scaling-stroke" d="M360,935 L53,325 C40,300 35,262 42,225 C80,110 210,8 360,8 C510,8 640,110 678,225 C685,262 680,300 667,325 Z"/><circle vector-effect="non-scaling-stroke" cx="360" cy="346" r="181"/><path vector-effect="non-scaling-stroke" d="M179,346 H541 M338,167 Q262,346 338,527 M382,167 Q458,346 382,527 M262,192 Q194,346 262,500 M458,192 Q526,346 458,500 M234,215 Q360,279 486,215 M234,477 Q360,413 486,477"/></svg>`;
 function pastelOf(domain){
   const hex = (S.brandOverride||{})[domain] || ((S.feedSources||{})[domain]||{}).color;
   if(!hex || !/^#[0-9a-f]{6}$/i.test(hex)) return "#f3f2ee";
@@ -1790,7 +1793,7 @@ function lineHTML(x, cur){
 }
 function tileHTML(x, cur){
   if(x.kind==="site") return `<a class="tile" href="${esc(x.url)}" target="_blank" rel="noopener noreferrer">
-    <div class="ti-img ti-site" style="background:#fff">${esc(x.title.split(" — ")[0])}<span class="tag muted">Property site</span></div>
+    <div class="ti-img ti-site" style="background:${pastelOf(x.source)}" title="${esc(x.title.split(" — ")[0])}">${SITE_ICON}<span class="tag muted">Property site</span></div>
     <div class="ti-b"><div class="t">${esc(x.title)}</div><div class="d">${flagHTML(x)}<span>${esc(x.loc)}</span></div>
     <div class="pr" style="font-size:14px">Visit site ↗</div></div></a>`;
   return `<button class="tile" data-ext="${esc(x.id)}">
