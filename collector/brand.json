@@ -10,5 +10,9 @@
  "lesothohousing.org.ls": {
   "color": "#004274",
   "checked": "2026-12-24"
+ },
+ "landmarkproperties.estate": {
+  "color": "#e45525",
+  "checked": "2027-01-01"
  }
 }
