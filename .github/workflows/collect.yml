@@ -60,3 +60,24 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: gh api -X POST "repos/${{ github.repository }}/pages/builds" || echo "Pages will republish on its own"
+
+  # Keeps the free Supabase project awake: free projects pause after about a
+  # week without use. One small read of public data twice a day counts as use.
+  # It uses the same public (publishable) key the widget uses, read from index.html.
+  keep-database-awake:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: index.html
+          sparse-checkout-cone-mode: false
+
+      - name: Read from the database
+        run: |
+          URL=$(grep -o 'supabaseUrl: *"[^"]*"' index.html | head -1 | sed 's/.*"\(.*\)"/\1/')
+          KEY=$(grep -o 'supabaseAnonKey: *"[^"]*"' index.html | head -1 | sed 's/.*"\(.*\)"/\1/')
+          if [ -z "$URL" ] || [ -z "$KEY" ]; then echo "::warning::No Supabase settings found in index.html"; exit 0; fi
+          CODE=$(curl -s -o /dev/null -w "%{http_code}" --max-time 60 "$URL/rest/v1/settings?select=key&limit=1" -H "apikey: $KEY" -H "Authorization: Bearer $KEY")
+          echo "Database answered with HTTP $CODE"
+          if [ "$CODE" != "200" ]; then echo "::warning::Database answered $CODE. If it keeps failing, check in Supabase whether the project is paused and restore it."; fi
