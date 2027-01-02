@@ -237,6 +237,8 @@ textarea.input{resize:vertical;min-height:90px}
 .ti-icon{display:flex;align-items:center;justify-content:center}
 .tile .ti-img.ti-icon img.lu,.card .card-img.ti-icon img.lu{width:62%;height:68%;object-fit:contain;margin:auto}
 .tile .ti-b{flex:1 1 0;min-height:0;overflow:hidden}
+.share{display:flex;flex-wrap:wrap;align-items:center;gap:6px;padding-top:12px;border-top:1px solid var(--hair)}
+.share .lbl{font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:#666;margin-right:4px}
 .linkbtn{background:none;border:0;padding:0;font:inherit;color:var(--ink,#111);text-decoration:underline;text-underline-offset:2px;cursor:pointer}
 .tile .ti-src{position:absolute;left:8px;bottom:7px;font-size:10.5px;color:#444;background:rgba(255,255,255,.75);padding:1px 6px;border-radius:3px}
 .tile .t{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -629,6 +631,7 @@ const CONFIG = {
      "feed.json" works when the widget is served from GitHub Pages; if you paste the widget's code
      straight into Wix instead, use the full address, e.g. "https://yourname.github.io/land-co-ls/feed.json". */
   externalFeedUrl: "feed.json",
+  shareUrl: "https://hlonimotikoe-code.github.io/land-co-ls/",   // address used in shared ad links
   maxImages: 12, maxImageMB: 10, minLongSide: 1200, maxRentNights: 90,
   freeDaysMin: 1, freeDaysMax: 5, maxRenders: 3
 };
@@ -1911,7 +1914,39 @@ function openExternal(id){
     <p class="desc">${esc(x.desc)}</p>
     <div class="warn">${VERIFY_TEXT}</div>
     <div><a class="btn solid" href="${esc(safeUrl)}" target="_blank" rel="noopener noreferrer nofollow">Visit original ad ↗</a></div>
+    ${shareHTML(x)}
     <p class="disclaimer">This ad was collected from another website. Collected ads may have expired or changed since they were gathered, so first establish with the advertiser that the ad is still valid. land.co.ls does not own, verify or guarantee it — confirm details, title and ownership directly with the advertiser before paying anything.</p></div>`, "narrow");
+}
+/* ---- Share an ad: WhatsApp, Facebook, Email, X, copy link, or the phone's own share sheet ---- */
+function adLink(x){ return (CONFIG.shareUrl || location.href.split(/[?#]/)[0]) + "?tab=search&ad=" + encodeURIComponent(x.id); }
+function shareHTML(x){
+  const link = adLink(x), e = encodeURIComponent;
+  const price = x.price==null ? "Price on application" : money(x.price, x.cur) + (x.per ? " per " + x.per : "");
+  const text = `${x.title} · ${price} · ${x.loc}${x.country && !String(x.loc).includes(x.country) ? ", " + x.country : ""}`;
+  const mail = `mailto:?subject=${e(x.title + " | land.co.ls")}&body=${e(text + "\n\nSee the ad on land.co.ls:\n" + link)}`;
+  return `<div class="share" aria-label="Share this ad"><span class="lbl">Share</span>
+    <a class="btn xs" href="https://wa.me/?text=${e(text + " " + link)}" target="_blank" rel="noopener noreferrer">WhatsApp</a>
+    <a class="btn xs" href="https://www.facebook.com/sharer/sharer.php?u=${e(link)}" target="_blank" rel="noopener noreferrer">Facebook</a>
+    <a class="btn xs" href="${mail}" target="_blank" rel="noopener noreferrer">Email</a>
+    <a class="btn xs" href="https://twitter.com/intent/tweet?text=${e(text)}&url=${e(link)}" target="_blank" rel="noopener noreferrer">X</a>
+    <button type="button" class="btn xs" data-copylink="${esc(link)}">Copy link</button>
+    ${navigator.share ? `<button type="button" class="btn xs" data-nativeshare="${esc(x.id)}">More…</button>` : ""}</div>`;
+}
+document.addEventListener("click", async e => {
+  const c = e.target.closest("[data-copylink]");
+  if(c){ const link=c.dataset.copylink;
+    try{ await navigator.clipboard.writeText(link); toast("Link copied."); }
+    catch(err){ window.prompt("Copy this link:", link); } return; }
+  const n = e.target.closest("[data-nativeshare]");
+  if(n){ const x=EXT.find(a=>a.id===n.dataset.nativeshare); if(!x) return;
+    try{ await navigator.share({ title:x.title, text:x.title, url:adLink(x) }); }catch(err){} }
+});
+/* Opening a shared link: ?tab=search&ad=<id> */
+function openSharedAd(){
+  let id=null; try{ id = new URLSearchParams(location.search).get("ad"); }catch(e){}
+  if(!id) return;
+  if(EXT.some(a=>a.id===id)){ goTo("search"); openExternal(id); }
+  else toast("That ad is no longer listed. It may have been sold or taken down.", 7000);
 }
 function openAdminAd(x){
   const cur=$("#x-cur").value, c=x.price!=null?conv(x.price,x.cur,cur):null;
@@ -1926,6 +1961,7 @@ function openAdminAd(x){
     ${x.desc?`<p class="desc">${esc(x.desc)}</p>`:""}
     <div class="warn">${VERIFY_TEXT}</div>
     ${safeUrl?`<div><a class="btn solid" href="${esc(safeUrl)}" target="_blank" rel="noopener noreferrer nofollow">More details ↗</a></div>`:""}
+    ${shareHTML(x)}
     <p class="disclaimer">land.co.ls posted this ad on the advertiser's behalf. Confirm details, title and ownership directly with the advertiser before paying anything.</p></div>`, "narrow");
 }
 async function loadFeed(){
@@ -2067,7 +2103,7 @@ async function loadAllOnce(){
     if(ev==="SIGNED_IN" && session && S.user && session.user.id===S.user.id) return;
     if(ev==="SIGNED_IN"||ev==="SIGNED_OUT") setTimeout(() => refreshAll(), 0);
   });
-  await refreshAll(); loadFeed();
+  await refreshAll(); await loadFeed(); openSharedAd();
 })();
 </script>
 </body>

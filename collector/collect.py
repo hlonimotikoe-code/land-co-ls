@@ -11,6 +11,7 @@ Writes ../feed.json, which the widget reads.
 """
 from __future__ import annotations
 
+import hashlib
 import json
 import os
 import re
@@ -463,7 +464,7 @@ def run() -> int:
             ll = geocode(ad["town"], src.get("country", ""), cache, fetch)
             first = state.setdefault(url, today)
             ad.update({
-                "id": src["id"] + "-" + (re.findall(r"\d{5,}", url) or [str(abs(hash(url)))])[-1],
+                "id": src["id"] + "-" + (re.findall(r"\d{5,}", url) or [hashlib.sha1(url.encode("utf-8")).hexdigest()[:12]])[-1],
                 "country": src.get("country", ""), "region": src.get("region", "WORLD"),
                 "source": src["domain"], "permitted": True, "last_seen": today,
                 "days": max(0, (now.date() - datetime.fromisoformat(first).date()).days),
