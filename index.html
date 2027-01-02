@@ -237,6 +237,7 @@ textarea.input{resize:vertical;min-height:90px}
 .ti-icon{display:flex;align-items:center;justify-content:center}
 .tile .ti-img.ti-icon img.lu,.card .card-img.ti-icon img.lu{width:62%;height:68%;object-fit:contain;margin:auto}
 .tile .ti-b{flex:1 1 0;min-height:0;overflow:hidden}
+.linkbtn{background:none;border:0;padding:0;font:inherit;color:var(--ink,#111);text-decoration:underline;text-underline-offset:2px;cursor:pointer}
 .tile .ti-src{position:absolute;left:8px;bottom:7px;font-size:10.5px;color:#444;background:rgba(255,255,255,.75);padding:1px 6px;border-radius:3px}
 .tile .t{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .interim{border:1px dashed #cfcfca;border-radius:var(--r);padding:16px 18px;margin-bottom:12px;font-size:14px;color:#555;background:#fafaf8}
@@ -501,7 +502,7 @@ a.line{text-decoration:none;color:inherit}
   <!-- ================= PROPERTY SEARCH ================= -->
   <section class="view" id="v-external" hidden>
     <div class="sub">
-      <span class="note">Ads collected from property websites that allow it, plus links to property sites. Collected ads may have expired or changed: check with the advertiser that an ad is still valid before acting on it. land.co.ls links to the original ad; it does not verify these.</span>
+      <span class="note" id="xDisc">Ads collected from property websites that allow it<span id="xDiscMore" hidden>, plus links to property sites. Collected ads may have expired or changed: check with the advertiser that an ad is still valid before acting on it. land.co.ls links to the original ad; it does not verify these.</span><span id="xDiscDots">…</span> <button type="button" class="linkbtn" id="xDiscBtn" aria-expanded="false" aria-controls="xDiscMore">Read more</button></span>
       <span class="spacer"></span>
       <span class="sample-flag" id="sampleFlag" hidden></span>
     </div>
@@ -512,7 +513,7 @@ a.line{text-decoration:none;color:inherit}
         <div class="field"><span class="lbl">Show</span>
           <div class="seg" id="show">
             <button type="button" aria-pressed="true" data-show="all">All</button>
-            <button type="button" aria-pressed="false" data-show="ads">Collected ads</button>
+            <button type="button" aria-pressed="false" data-show="ads">Ads</button>
             <button type="button" aria-pressed="false" data-show="sites">Property sites</button>
           </div></div>
         <div class="field"><span class="lbl">Where</span>
@@ -577,6 +578,7 @@ a.line{text-decoration:none;color:inherit}
         <button class="chip" aria-pressed="false" data-adm="payments">Payments <span id="cntPay"></span></button>
         <button class="chip" aria-pressed="false" data-adm="enquiries">Enquiries <span id="cntEnq"></span></button>
         <button class="chip" aria-pressed="false" data-adm="add">Add development listing</button>
+        <button class="chip" aria-pressed="false" data-adm="searchads">Property Search ads</button>
         <button class="chip" aria-pressed="false" data-adm="plots">Botleng plots</button>
         <button class="chip" aria-pressed="false" data-adm="featured">Featured images</button>
         <button class="chip" aria-pressed="false" data-adm="slideshow">Landing slideshow</button>
@@ -1399,6 +1401,57 @@ async function renderAdmin(){
         toast("Development listing published."); await refreshAll(); S.adm="listings"; renderAdmin();
       }catch(err){ er.textContent=err.message||"Could not save."; er.hidden=false; btn.disabled=false; btn.textContent="Publish listing"; } };
   }
+  else if(S.adm==="searchads"){
+    const ads=(S.searchAds||[]).slice().sort((a,b)=>String(b.posted).localeCompare(String(a.posted)));
+    const ed = S.editAd ? (S.searchAds||[]).find(a=>a.id===S.editAd) : null, f = ed || {};
+    const opt = (list, v) => list.map(o=>`<option ${o===v?"selected":""}>${esc(o)}</option>`).join("");
+    const towns = Object.keys(PLACES);
+    body.innerHTML = `<div class="adm">
+      <form class="panel form" id="saForm" novalidate style="max-width:860px"><h2>${ed?"Edit ad":"Post an ad to Property Search"}</h2>
+        <p class="note" style="margin:0">Ads you post here appear straight away in Property Search, beside the collected ads, marked "Posted by land.co.ls".</p>
+        <div class="field"><label>Title *</label><input class="input" id="sa-title" value="${esc(f.title||"")}" placeholder="e.g. Residential site for sale in Ha Foso"></div>
+        <div class="row3"><div class="field"><label>Deal</label><select class="input" id="sa-deal"><option value="Sale" ${f.deal!=="Rent"?"selected":""}>For sale</option><option value="Rent" ${f.deal==="Rent"?"selected":""}>To rent</option></select></div>
+          <div class="field"><label>Land use</label><select class="input" id="sa-use">${opt(LAND_USES, f.use||"Residential")}</select></div>
+          <div class="field"><label>Condition</label><select class="input" id="sa-cond">${opt(["Vacant land","New","Good","Fair","Needs renovation","Not stated"], f.cond||"Vacant land")}</select></div></div>
+        <div class="row3"><div class="field"><label>Town *</label><select class="input" id="sa-town">${opt(towns.concat(["Other"]), f.town||"Maseru")}</select></div>
+          <div class="field"><label>Area / village</label><input class="input" id="sa-area" value="${esc(f.area||"")}" placeholder="e.g. Ha Foso"></div>
+          <div class="field"><label>Country (if Other)</label><input class="input" id="sa-country" value="${esc(f.town==="Other"?(f.country||""):"")}" placeholder="e.g. Botswana"></div></div>
+        <div class="row3"><div class="field"><label>Size (m²)</label><input class="input" id="sa-size" type="number" min="0" value="${f.size??""}"></div>
+          <div class="field"><label>Price</label><div class="row2"><input class="input" id="sa-price" type="number" min="0" value="${f.price??""}" placeholder="Blank = POA"><select class="input" id="sa-cur">${opt(["LSL","ZAR","USD","EUR","GBP","BWP"], f.cur||"LSL")}</select></div></div>
+          <div class="field"><label>Rent per (rentals)</label><select class="input" id="sa-per"><option value="">Not a rental</option>${opt(["month","night","week","year"], f.per||"")}</select></div></div>
+        <div class="field"><label>Description</label><textarea class="input" id="sa-desc">${esc(f.desc||"")}</textarea></div>
+        <div class="row2"><div class="field"><label>Contact (name, phone or email)</label><input class="input" id="sa-contact" value="${esc(f.contact||"")}"></div>
+          <div class="field"><label>Link for more details (optional)</label><input class="input" id="sa-url" type="url" value="${esc(f.url||"")}" placeholder="https://…"></div></div>
+        <div class="field"><span class="lbl">Image (optional — otherwise the land-use drawing shows on white)</span>
+          <div class="adm-row">${f.image?`<img src="${esc(f.image)}" alt="" id="sa-imgpv" style="width:120px;height:80px;object-fit:cover;border:1px solid var(--hair);border-radius:4px">`:`<span class="note" id="sa-imgnone">No image</span>`}
+            <label class="btn xs">${f.image?"Replace":"Add image"}<input type="file" accept="image/jpeg,image/png,image/webp" hidden id="sa-img"></label>${f.image?`<button type="button" class="btn xs" id="sa-imgrm">Remove image</button>`:""}</div></div>
+        <div class="err" id="sa-err" hidden></div>
+        <div class="adm-row"><button class="btn solid" type="submit" id="sa-btn">${ed?"Save changes":"Post ad"}</button>${ed?`<button type="button" class="btn" id="sa-cancel">Cancel</button>`:""}</div></form>
+      <div class="panel adm-card"><h3>Your Property Search ads (${ads.length})</h3>
+        ${ads.length ? ads.map(a=>`<div class="adm-row" style="justify-content:space-between;border-top:1px solid var(--hair);padding-top:8px">
+          <div style="min-width:0"><b>${esc(a.title)}</b><div class="note">${esc([a.area,a.town==="Other"?a.country:a.town].filter(Boolean).join(", "))} · ${a.deal==="Rent"?"To rent":"For sale"} · ${a.price!=null?money(a.price,a.cur||"LSL"):"POA"} · posted ${esc(String(a.posted||"").slice(0,10))}</div></div>
+          <div class="adm-row"><button class="btn xs" data-saedit="${esc(a.id)}">Edit</button><button class="btn xs" data-sadel="${esc(a.id)}">Delete</button></div></div>`).join("") : `<p class="note">No ads posted yet.</p>`}</div></div>`;
+    let newImg = f.image || null;
+    $("#sa-img").onchange = async e => { const file=e.target.files[0]; if(!file) return; try{ toast("Uploading image…"); newImg = await API.upload(file,"admin"); toast("Image ready. Save to keep it."); 
+      const pv=$("#sa-imgpv"); if(pv) pv.src=newImg; else { const n=$("#sa-imgnone"); if(n) n.outerHTML=`<img src="${esc(newImg)}" alt="" id="sa-imgpv" style="width:120px;height:80px;object-fit:cover;border:1px solid var(--hair);border-radius:4px">`; } }catch(err){ toast(err.message||"Upload failed."); } };
+    if($("#sa-imgrm")) $("#sa-imgrm").onclick = () => { newImg=null; const pv=$("#sa-imgpv"); if(pv) pv.outerHTML=`<span class="note" id="sa-imgnone">Image removed — save to confirm</span>`; };
+    if($("#sa-cancel")) $("#sa-cancel").onclick = () => { S.editAd=null; renderAdmin(); };
+    const saveAds = async (list, msg) => { await API.setSetting("search_ads", list); S.searchAds=list; mergeExt(); fillLocations(); renderExt(); toast(msg); };
+    $("#saForm").onsubmit = async e => { e.preventDefault(); const v=id=>$(id).value.trim(), er=$("#sa-err");
+      if(!v("#sa-title")){ er.textContent="Please add a title."; er.hidden=false; return; }
+      if(v("#sa-town")==="Other" && !v("#sa-country")){ er.textContent="For a town not in the list, add the country."; er.hidden=false; return; }
+      if(v("#sa-url") && !/^https?:\/\//i.test(v("#sa-url"))){ er.textContent="The link must start with https://"; er.hidden=false; return; }
+      const ad = { id: ed ? ed.id : uid(), posted: ed ? ed.posted : new Date().toISOString(), title:v("#sa-title"), deal:v("#sa-deal"), use:v("#sa-use"), cond:v("#sa-cond"),
+        town:v("#sa-town"), area:v("#sa-area"), country: v("#sa-town")==="Other" ? v("#sa-country") : PLACES[v("#sa-town")][2],
+        size:+v("#sa-size")||null, price: v("#sa-price")==="" ? null : +v("#sa-price"), cur:v("#sa-cur"), per:v("#sa-per")||null,
+        desc:v("#sa-desc"), contact:v("#sa-contact"), url:v("#sa-url"), image:newImg };
+      const btn=$("#sa-btn"); btn.disabled=true;
+      try{ const list=(S.searchAds||[]).filter(a=>a.id!==ad.id).concat([ad]); await saveAds(list, ed?"Ad updated.":"Ad posted to Property Search."); S.editAd=null; renderAdmin(); }
+      catch(err){ er.textContent=err.message||"Could not save."; er.hidden=false; btn.disabled=false; } };
+    $$("[data-saedit]").forEach(b => b.onclick = () => { S.editAd=b.dataset.saedit; renderAdmin(); window.scrollTo({top:0,behavior:"smooth"}); });
+    $$("[data-sadel]").forEach(b => b.onclick = async () => { const a=(S.searchAds||[]).find(x=>x.id===b.dataset.sadel); if(!a || !confirm(`Delete "${a.title}" from Property Search?`)) return;
+      try{ await saveAds((S.searchAds||[]).filter(x=>x.id!==a.id), "Ad deleted."); if(S.editAd===a.id) S.editAd=null; renderAdmin(); }catch(err){ toast(err.message||"Could not delete."); } });
+  }
   else if(S.adm==="plots"){
     body.innerHTML = `<div class="adm"><p class="note" style="margin:0">Botleng Eco-friendly Estate. Set each plot's status and price, and upload its approved plan options (image files). Leave the price blank for NA.</p>
       <div class="tbl-wrap"><table class="tbl"><thead><tr><th>Plot</th><th>Status</th><th>Price (M)</th><th>Comments</th><th>Approved plans</th><th></th></tr></thead><tbody>
@@ -1733,6 +1786,28 @@ function adAllowed(x){
 }
 
 let EXT = EXTERNAL.filter(adAllowed); EXT.forEach(annotate);
+/* Ads posted by admin straight onto Property Search (stored in the "search_ads" setting) */
+let FEED_EXT = EXT.slice();
+const PLACES = {
+  "Maseru":[-29.315,27.486,"Lesotho"], "Maputsoe":[-28.886,27.900,"Lesotho"], "Teyateyaneng":[-29.149,27.749,"Lesotho"], "Mafeteng":[-29.823,27.237,"Lesotho"],
+  "Mohale's Hoek":[-30.151,27.477,"Lesotho"], "Leribe (Hlotse)":[-28.872,28.046,"Lesotho"], "Roma":[-29.448,27.722,"Lesotho"], "Morija":[-29.627,27.509,"Lesotho"],
+  "Mazenod":[-29.405,27.553,"Lesotho"], "Quthing":[-30.400,27.702,"Lesotho"], "Qacha's Nek":[-30.115,28.687,"Lesotho"], "Butha-Buthe":[-28.766,28.250,"Lesotho"],
+  "Mokhotlong":[-29.290,29.065,"Lesotho"], "Thaba-Tseka":[-29.522,28.608,"Lesotho"], "Semonkong":[-29.850,28.050,"Lesotho"],
+  "Ladybrand":[-29.195,27.459,"South Africa"], "Ficksburg":[-28.875,27.876,"South Africa"], "Clocolan":[-28.913,27.566,"South Africa"], "Fouriesburg":[-28.620,28.208,"South Africa"],
+  "Wepener":[-29.731,27.035,"South Africa"], "Zastron":[-30.302,27.084,"South Africa"], "Matatiele":[-30.343,28.806,"South Africa"], "Hobhouse":[-29.528,27.142,"South Africa"], "Marquard":[-28.666,27.429,"South Africa"]
+};
+const daysSince = iso => { const t=Date.parse(iso); return isNaN(t) ? null : Math.max(0, Math.floor((Date.now()-t)/864e5)); };
+function adminAdToExt(a){
+  const p = PLACES[a.town];
+  const country = a.country || (p ? p[2] : "Lesotho");
+  const region = country==="Lesotho" ? "LS" : (p && country==="South Africa" ? "BORDER" : "WORLD");
+  const town = (a.town||"").replace(/ \(.*\)$/,"");
+  const x = { ...a, id:"lc-"+a.id, admin:true, source:"land.co.ls", country, region, town,
+    loc: [a.area, town].filter(Boolean).join(", ") || country, lat: p ? p[0] : (a.lat ?? null), lng: p ? p[1] : (a.lng ?? null),
+    deal: a.deal==="Rent" ? "Rent" : "Sale", cond: a.cond || "Not stated", days: daysSince(a.posted) };
+  annotate(x); return x;
+}
+function mergeExt(){ EXT = FEED_EXT.concat((S.searchAds||[]).filter(a=>a && a.title).map(adminAdToExt)); }
 const xs = {scope:"local", deal:"Any", show:"all", view:(store.get("landcols_view","list")), shown:12};
 function segWire(sel, key){ $$(sel+" button").forEach(b => b.onclick = () => { $$(sel+" button").forEach(t=>t.setAttribute("aria-pressed",t===b)); xs[key]=b.dataset[key]; if(key==="scope"){ M.cont=M.country=M.admin=M.town=null; } xs.shown=10; renderExt(); }); }
 segWire("#scope","scope"); segWire("#deal","deal"); segWire("#show","show");
@@ -1742,6 +1817,8 @@ if(window.innerWidth < 760){ $("#filtToggle").setAttribute("aria-expanded","fals
 ["#x-q","#x-loc","#x-use","#x-cond","#x-smin","#x-smax","#x-sunit","#x-pmin","#x-pmax","#x-cur","#x-sort"].forEach(id => $(id).addEventListener("input", () => { xs.shown=10; renderExt(); }));
 $("#x-reset").onclick = () => { $$("#show button")[0].click(); ["#x-q","#x-loc","#x-smin","#x-smax","#x-pmin","#x-pmax"].forEach(id=>$(id).value=""); ["#x-use","#x-cond"].forEach(id=>$(id).value="Any"); $("#x-sunit").value="1"; $("#x-sort").value="new"; M.cont=M.country=M.admin=M.town=null; $$("#deal button")[0].click(); };
 $("#x-more").onclick = () => { xs.shown += 12; renderExt(); };
+$("#xDiscBtn").onclick = () => { const open = $("#xDiscMore").hidden; $("#xDiscMore").hidden = !open; $("#xDiscDots").hidden = open;
+  $("#xDiscBtn").textContent = open ? "Read less" : "Read more"; $("#xDiscBtn").setAttribute("aria-expanded", open); };
 function fillLocations(){ $("#locList").innerHTML = [...new Set(EXT.concat(SITES).flatMap(x=>[String(x.loc).split(",").pop().trim(), x.country]))].sort().map(l=>`<option value="${esc(l)}">`).join(""); }
 function passes(x, o={}){
   const q=$("#x-q").value.trim().toLowerCase(), loc=$("#x-loc").value.trim().toLowerCase(), use=$("#x-use").value, cond=$("#x-cond").value;
@@ -1789,15 +1866,18 @@ function lineHTML(x, cur){
   return `<button class="line" data-ext="${esc(x.id)}">
     <div style="min-width:0"><div class="t">${esc(x.title)}</div><div class="d">${flagHTML(x)}<span>${esc(x.loc)}, ${esc(x.country)} · ${esc(x.use)} · ${sizeTxt(x)} · ${esc(x.cond)} · ${x.deal==="Rent"?"To rent":"For sale"}</span></div></div>
     <div class="p">${priceTxt(x,cur)}${x.per&&x.price!=null?` <small>per ${esc(x.per)}</small>`:""}${x.price!=null&&x.cur!==cur?`<small>${money(x.price,x.cur)}</small>`:""}</div>
-    <div class="s">${esc(x.source)}<br>${agoTxt(x)}</div><span class="chev" aria-hidden="true">›</span></button>`;
+    <div class="s">${x.admin?"Posted by land.co.ls":esc(x.source)}<br>${agoTxt(x)}</div><span class="chev" aria-hidden="true">›</span></button>`;
 }
 function tileHTML(x, cur){
   if(x.kind==="site") return `<a class="tile" href="${esc(x.url)}" target="_blank" rel="noopener noreferrer">
     <div class="ti-img ti-site" style="background:${pastelOf(x.source)}" title="${esc(x.title.split(" — ")[0])}">${SITE_ICON}<span class="tag muted">Property site</span></div>
     <div class="ti-b"><div class="t">${esc(x.title)}</div><div class="d">${flagHTML(x)}<span>${esc(x.loc)}</span></div>
     <div class="pr" style="font-size:14px">Visit site ↗</div></div></a>`;
+  const gfx = x.admin
+    ? (x.image ? `<div class="ti-img" style="background:#fff"><img src="${esc(x.image)}" alt="" loading="lazy">` : `<div class="ti-img ti-icon" style="background:#fff"><img class="lu" src="${esc(iconFor(x.use))}" alt="${esc(x.use)}" loading="lazy">`)
+    : `<div class="ti-img ti-icon" style="background:${pastelOf(x.source)}"><img class="lu" src="${esc(iconFor(x.use))}" alt="${esc(x.use)}" loading="lazy">`;
   return `<button class="tile" data-ext="${esc(x.id)}">
-    <div class="ti-img ti-icon" style="background:${pastelOf(x.source)}"><img class="lu" src="${esc(iconFor(x.use))}" alt="${esc(x.use)}" loading="lazy">
+    ${gfx}
       <span class="tag">${x.deal==="Rent"?"To rent":"For sale"}</span><span class="ti-src">${esc(x.source)}</span></div>
     <div class="ti-b"><div class="t">${esc(x.title)}</div><div class="d">${flagHTML(x)}<span>${esc(x.loc)}, ${esc(x.country)}</span></div>
     <div>${esc(x.use)} · ${sizeTxt(x)}</div>
@@ -1806,11 +1886,11 @@ function tileHTML(x, cur){
 function renderExt(){
   const r=filtered(), cur=$("#x-cur").value, nAds=r.filter(x=>x.kind!=="site").length, nSites=r.length-nAds;
   const where = mapActive() ? [M.town, M.admin, M.country, M.cont].find(Boolean) : (xs.scope==="world"?"worldwide":"Lesotho and SA border towns");
-  const parts = []; if(xs.show!=="sites") parts.push(`${nAds} collected ad${nAds===1?"":"s"}`); if(xs.show!=="ads") parts.push(`${nSites} property site${nSites===1?"":"s"}`);
+  const parts = []; if(xs.show!=="sites") parts.push(`${nAds} ad${nAds===1?"":"s"}`); if(xs.show!=="ads") parts.push(`${nSites} property site${nSites===1?"":"s"}`);
   $("#x-count").textContent = `${parts.join(" + ")} · ${where}`;
   $$("#viewSeg button").forEach(b=>b.setAttribute("aria-pressed", b.dataset.view===xs.view));
   const box=$("#x-lines"); box.classList.toggle("tiles", xs.view==="tiles");
-  const interim = (!EXT.length && xs.show!=="sites") ? `<div class="interim" style="grid-column:1/-1">Collected ads are on their way. They're gathered from property websites twice a day${S.feedOk?"":" and will appear here shortly"}. Meanwhile, browse the property sites listed below.</div>` : "";
+  const interim = (!EXT.length && xs.show!=="sites") ? `<div class="interim" style="grid-column:1/-1">Ads are on their way. They're posted here and gathered from property websites twice a day${S.feedOk?"":" and will appear here shortly"}. Meanwhile, browse the property sites listed below.</div>` : "";
   box.innerHTML = interim + (r.length ? r.slice(0,xs.shown).map(x => xs.view==="tiles" ? tileHTML(x,cur) : lineHTML(x,cur)).join("")
     : (interim ? "" : `<div class="empty">Nothing matches. Try another area on the map, widen the search to <b>Worldwide</b>, or clear filters.</div>`));
   $("#x-more").hidden = r.length <= xs.shown;
@@ -1820,7 +1900,7 @@ function renderExt(){
 }
 $("#x-lines").addEventListener("click", e => { const b=e.target.closest("[data-ext]"); if(b) openExternal(b.dataset.ext); });
 function openExternal(id){
-  const x=EXT.find(e=>e.id===id); if(!x) return; const cur=$("#x-cur").value, c=x.price!=null?conv(x.price,x.cur,cur):null;
+  const x=EXT.find(e=>e.id===id); if(!x) return; if(x.admin) return openAdminAd(x); const cur=$("#x-cur").value, c=x.price!=null?conv(x.price,x.cur,cur):null;
   const safeUrl = /^https?:\/\//i.test(x.url) ? x.url : "#";
   openModal(`<div class="ext-body">
     <div style="display:flex;gap:6px;flex-wrap:wrap"><span class="tag">${esc(x.use)}</span><span class="tag muted">${x.deal==="Rent"?"To rent":"For sale"}</span><span class="tag muted">External listing</span></div>
@@ -1833,13 +1913,28 @@ function openExternal(id){
     <div><a class="btn solid" href="${esc(safeUrl)}" target="_blank" rel="noopener noreferrer nofollow">Visit original ad ↗</a></div>
     <p class="disclaimer">This ad was collected from another website. Collected ads may have expired or changed since they were gathered, so first establish with the advertiser that the ad is still valid. land.co.ls does not own, verify or guarantee it — confirm details, title and ownership directly with the advertiser before paying anything.</p></div>`, "narrow");
 }
+function openAdminAd(x){
+  const cur=$("#x-cur").value, c=x.price!=null?conv(x.price,x.cur,cur):null;
+  const safeUrl = /^https?:\/\//i.test(x.url||"") ? x.url : "";
+  openModal(`<div class="ext-body">
+    ${x.image?`<img src="${esc(x.image)}" alt="" style="width:100%;max-height:300px;object-fit:cover;border-radius:6px;border:1px solid var(--hair)">`:""}
+    <div style="display:flex;gap:6px;flex-wrap:wrap"><span class="tag">${esc(x.use)}</span><span class="tag muted">${x.deal==="Rent"?"To rent":"For sale"}</span><span class="tag muted">Posted by land.co.ls</span></div>
+    <h2 style="padding-right:36px">${esc(x.title)}</h2>
+    <div class="dlg-info" style="padding:0"><div class="price">${x.price==null?"Price on application":money(x.price,x.cur)}${x.per&&x.price!=null?` <span class="note">per ${esc(x.per)}</span>`:""}</div>${x.price!=null&&x.cur!==cur?`<div class="note">≈ ${money(c,cur)} at indicative rates</div>`:""}</div>
+    <dl class="kv"><dt>Location</dt><dd>${esc(x.loc)}${x.loc!==x.country?", "+esc(x.country):""}</dd><dt>Land use</dt><dd>${esc(x.use)}</dd><dt>Size</dt><dd>${sizeTxt(x)}</dd><dt>Condition</dt><dd>${esc(x.cond)}</dd>
+      <dt>Posted</dt><dd>${x.days==null?"":(x.days===0?"Today":agoTxt(x))}</dd>${x.contact?`<dt>Contact</dt><dd>${esc(x.contact)}</dd>`:""}${safeUrl?`<dt>More details</dt><dd style="word-break:break-all">${esc(safeUrl)}</dd>`:""}</dl>
+    ${x.desc?`<p class="desc">${esc(x.desc)}</p>`:""}
+    <div class="warn">${VERIFY_TEXT}</div>
+    ${safeUrl?`<div><a class="btn solid" href="${esc(safeUrl)}" target="_blank" rel="noopener noreferrer nofollow">More details ↗</a></div>`:""}
+    <p class="disclaimer">land.co.ls posted this ad on the advertiser's behalf. Confirm details, title and ownership directly with the advertiser before paying anything.</p></div>`, "narrow");
+}
 async function loadFeed(){
   if(!CONFIG.externalFeedUrl) return;
   try{
     const r = await fetch(CONFIG.externalFeedUrl, {cache:"no-store"}); if(!r.ok) return;
     const d = await r.json();
     const ads = Array.isArray(d) ? d : (d.ads || []);
-    EXT = ads.filter(adAllowed).map(x => ({...x, deal: x.deal==="Rent"?"Rent":"Sale", cond: x.cond || "Not stated"})); EXT.forEach(annotate);
+    FEED_EXT = ads.filter(adAllowed).map(x => ({...x, deal: x.deal==="Rent"?"Rent":"Sale", cond: x.cond || "Not stated"})); FEED_EXT.forEach(annotate); mergeExt();
     if(!Array.isArray(d) && Array.isArray(d.sites)){ SITES = d.sites.map(x => ({...x, kind:"site"})); SITES.forEach(annotate); }
     S.feedSources = (!Array.isArray(d) && d.sources) || {}; S.feedOk = true;
     $("#sampleFlag").hidden = !d.generated;
@@ -1943,7 +2038,7 @@ async function withRetry(label, fn, fallback, failed){
 async function loadAllOnce(){
   const failed = [];
   S.user = await withRetry("your account", () => API.user(), S.user || null, failed);
-  const [listings, plots, featured, defFree, slides, withL, icons, brandOv] = await Promise.all([
+  const [listings, plots, featured, defFree, slides, withL, icons, brandOv, searchAds] = await Promise.all([
     withRetry("listings", () => API.listPublic(), S.listings || [], failed),
     withRetry("plots", () => API.getPlots(), S.plotOv || {}, failed),
     withRetry("featured images", () => API.getSetting("featured_images", []), S.featured || [], failed),
@@ -1951,9 +2046,11 @@ async function loadAllOnce(){
     withRetry("slideshow", () => API.getSetting("slideshow", []), S.slides || [], failed),
     withRetry("settings", () => API.getSetting("slideshow_with_listings", true), S.slidesWithListings !== false, failed),
     withRetry("tile drawings", () => API.getSetting("landuse_icons", {}), S.luIcons || {}, failed),
-    withRetry("settings", () => API.getSetting("brand_colors", {}), S.brandOverride || {}, failed)
+    withRetry("settings", () => API.getSetting("brand_colors", {}), S.brandOverride || {}, failed),
+    withRetry("Property Search ads", () => API.getSetting("search_ads", []), S.searchAds || [], failed)
   ]);
   S.slides=slides||[]; S.slidesWithListings=withL!==false; S.luIcons=icons||{}; S.brandOverride=brandOv||{};
+  S.searchAds=Array.isArray(searchAds)?searchAds:[]; mergeExt(); fillLocations();
   S.listings=listings||[]; S.plotOv=plots||{}; S.featured=featured||[]; S.defFree=+defFree||3;
   S.mine = S.user ? await withRetry("your ads", () => API.listMine(S.user), S.mine || [], failed) : [];
   if(failed.length){
